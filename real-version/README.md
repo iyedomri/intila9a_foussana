@@ -12,11 +12,11 @@ Ce dossier contient la configuration, les scripts d’initialisation et les guid
   - Identifiants reconnus : `directeur@ecole-foussana.tn`, `fethi.omri@ecole-foussana.tn`, ou `director@demo.intila9a.local`
   - Mot de passe : Code secret confidentiel (haché avec Argon2id — jamais stocké en clair) ou configurable via la variable d'environnement `DIRECTOR_PASSWORD`.
 - **Comptes Enseignants** :
-  - Mot de passe d'accès professionnel : `intila9a2027` (ou `intila9a2026`)
+  - Mot de passe d'accès professionnel : défini via la variable d'environnement `TEACHER_PASSWORD` et communiqué en privé aux enseignants. Il n'est jamais écrit dans le dépôt.
   - Les enseignants publient leurs cours, exercices, devoirs et examens avec pièces jointes PDF (jusqu'à 15 Mo).
 - **Espaces Élèves et Parents** :
-  - Classes réinitialisées et vidées de toute fausse donnée de démonstration.
-  - Seuls les contenus réels publiés par les enseignants et la Direction s'affichent dans les fils de classe.
+  - Les fils de classe ne montrent que les contenus réellement publiés par les
+    enseignants et la Direction, filtrés par niveau.
 
 ---
 
@@ -35,8 +35,8 @@ cd ..
 ### Déploiement sur Vercel :
 
 Consultez le guide complet dans [`../docs/DEPLOYMENT_VERCEL.md`](../docs/DEPLOYMENT_VERCEL.md).
-- Pour un déploiement Vercel immédiat sans base de données : Définir `ENABLE_DEMO_MODE=true` et `APP_MODE=demo`.
-- Pour la production avec PostgreSQL : Définir `APP_MODE=production` et `DATABASE_URL`.
+- Pour la production avec PostgreSQL : Définir `APP_MODE=production` et `DATABASE_URL` (Neon l'injecte automatiquement sur Vercel).
+- `ENABLE_DEMO_MODE=true` existe uniquement pour des aperçus temporaires : ne jamais l'activer sur le déploiement public, il contourne les comptes en base.
 
 ---
 

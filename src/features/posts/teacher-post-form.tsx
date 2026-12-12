@@ -151,7 +151,7 @@ export function TeacherPostForm({
       if (!token && typeof window !== "undefined") {
         try {
           token =
-            sessionStorage.getItem("intila9a_demo_session") ??
+            sessionStorage.getItem("intila9a_session_token") ??
             new URLSearchParams(window.location.search).get("auth") ??
             undefined;
         } catch {
@@ -212,9 +212,9 @@ export function TeacherPostForm({
   const fileMode = publicationType === "PDF";
 
   return (
-    <form className="rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(31,68,100,0.09)] sm:p-8" onSubmit={submit}>
+    <form className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_18px_45px_var(--shadow-tint)] sm:p-8" onSubmit={submit}>
       <div className="flex items-start gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e3f3f7] text-[var(--brand)]"><FilePenLine aria-hidden="true" size={23} /></div>
+        <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--sky-350)] text-[var(--brand)]"><FilePenLine aria-hidden="true" size={23} /></div>
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">{t("postForm.title")}</h1>
           <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{t("postForm.description")}</p>
@@ -229,13 +229,13 @@ export function TeacherPostForm({
             aria-pressed={fileMode}
             className={`flex items-start gap-3 rounded-2xl border-2 p-4 text-start transition ${
               fileMode
-                ? "border-[var(--brand)] bg-[#eef8fb] shadow-[0_10px_24px_rgba(20,108,148,0.12)]"
-                : "border-[#d7e1ea] bg-white hover:border-[#9dc4d2] hover:bg-[#f7fbfd]"
+                ? "border-[var(--brand)] bg-[var(--sky-250)] shadow-[0_10px_24px_var(--shadow-brand)]"
+                : "border-[var(--border-sky-300)] bg-[var(--surface)] hover:border-[var(--border-sky-900)] hover:bg-[var(--sky-150)]"
             }`}
             onClick={() => selectMode("PDF")}
             type="button"
           >
-            <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${fileMode ? "bg-[var(--brand)] text-white" : "bg-[#e7f1f6] text-[var(--brand)]"}`}>
+            <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${fileMode ? "bg-[var(--brand)] text-[var(--on-brand)]" : "bg-[var(--border-sky-250)] text-[var(--brand)]"}`}>
               <FileText aria-hidden="true" size={20} />
             </span>
             <span>
@@ -251,13 +251,13 @@ export function TeacherPostForm({
             aria-pressed={!fileMode}
             className={`flex items-start gap-3 rounded-2xl border-2 p-4 text-start transition ${
               !fileMode
-                ? "border-[var(--brand)] bg-[#eef8fb] shadow-[0_10px_24px_rgba(20,108,148,0.12)]"
-                : "border-[#d7e1ea] bg-white hover:border-[#9dc4d2] hover:bg-[#f7fbfd]"
+                ? "border-[var(--brand)] bg-[var(--sky-250)] shadow-[0_10px_24px_var(--shadow-brand)]"
+                : "border-[var(--border-sky-300)] bg-[var(--surface)] hover:border-[var(--border-sky-900)] hover:bg-[var(--sky-150)]"
             }`}
             onClick={() => selectMode("PUBLICATION")}
             type="button"
           >
-            <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${!fileMode ? "bg-[var(--brand)] text-white" : "bg-[#e7f1f6] text-[var(--brand)]"}`}>
+            <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${!fileMode ? "bg-[var(--brand)] text-[var(--on-brand)]" : "bg-[var(--border-sky-250)] text-[var(--brand)]"}`}>
               <Megaphone aria-hidden="true" size={20} />
             </span>
             <span>
@@ -269,7 +269,7 @@ export function TeacherPostForm({
             </span>
           </button>
         </div>
-        <p aria-live="polite" className="mt-2 text-xs font-medium text-[#47758b]">
+        <p aria-live="polite" className="mt-2 text-xs font-medium text-[var(--text-slate-600)]">
           {fileMode ? t("publicationMode.pdfOnlyHint") : t("publicationMode.publicationHint")}
         </p>
       </fieldset>
@@ -321,9 +321,9 @@ export function TeacherPostForm({
           <span className="block text-sm font-semibold text-[var(--ink)]">{t("postForm.fileLabel")}</span>
           <div className="mt-2">
             {attachedFile ? (
-              <div className="flex items-center justify-between rounded-2xl border border-[#91cddb] bg-[#eef8fb] p-4">
+              <div className="flex items-center justify-between rounded-2xl border border-[var(--border-sky-950)] bg-[var(--sky-250)] p-4">
                 <div className="flex items-center gap-3">
-                  <div className="grid size-10 place-items-center rounded-xl bg-white text-[var(--brand)] shadow-sm">
+                  <div className="grid size-10 place-items-center rounded-xl bg-[var(--surface)] text-[var(--brand)] shadow-sm">
                     <FileText aria-hidden="true" size={20} />
                   </div>
                   <div>
@@ -333,7 +333,7 @@ export function TeacherPostForm({
                 </div>
                 <button
                   aria-label={t("postForm.fileRemove")}
-                  className="grid size-8 place-items-center rounded-lg text-[var(--muted)] hover:bg-white hover:text-[var(--danger)]"
+                  className="grid size-8 place-items-center rounded-lg text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--danger)]"
                   onClick={() => setAttachedFile(null)}
                   type="button"
                 >
@@ -341,7 +341,7 @@ export function TeacherPostForm({
                 </button>
               </div>
             ) : (
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#bdcad8] bg-[#fbfdfe] p-6 text-center transition hover:border-[var(--brand)] hover:bg-[#f2f9fc]">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border-input)] bg-[var(--sky-100)] p-6 text-center transition hover:border-[var(--brand)] hover:bg-[var(--sky-200)]">
                 <UploadCloud aria-hidden="true" className="text-[var(--brand)]" size={30} />
                 <span className="mt-2 text-sm font-bold text-[var(--ink)]">{t("postForm.filePick")}</span>
                 <span className="mt-1 text-xs text-[var(--muted)]">{t("postForm.filePickHint")}</span>
@@ -358,9 +358,9 @@ export function TeacherPostForm({
         </div>
       ) : null}
 
-      {error ? <p aria-live="polite" className="mt-5 rounded-xl bg-[#fff0ee] px-4 py-3 text-sm font-medium text-[var(--danger)]" role="alert">{error}</p> : null}
+      {error ? <p aria-live="polite" className="mt-5 rounded-xl bg-[var(--alert-100)] px-4 py-3 text-sm font-medium text-[var(--danger)]" role="alert">{error}</p> : null}
       {publishedGrade !== null ? (
-        <div className="mt-5 rounded-xl bg-[#edf8ee] px-4 py-3 text-sm text-[#236332]" role="status">
+        <div className="mt-5 rounded-xl bg-[var(--mint-100)] px-4 py-3 text-sm text-[var(--text-mint-700)]" role="status">
           <span className="flex items-center gap-2 font-bold">
             <CheckCircle2 aria-hidden="true" size={18} />{" "}
             {publishedGrade === 0
@@ -375,7 +375,7 @@ export function TeacherPostForm({
         </div>
       ) : null}
 
-      <button className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-strong)] disabled:cursor-not-allowed disabled:opacity-60" disabled={isSubmitting} type="submit">
+      <button className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 text-sm font-bold text-[var(--on-brand)] shadow-sm transition hover:bg-[var(--brand-strong)] disabled:cursor-not-allowed disabled:opacity-60" disabled={isSubmitting} type="submit">
         {isSubmitting ? <LoaderCircle aria-hidden="true" className="animate-spin" size={18} /> : <Send aria-hidden="true" size={18} />}
         {isSubmitting ? t("postForm.submitting") : t("postForm.submit")}
       </button>

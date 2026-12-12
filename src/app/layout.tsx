@@ -6,6 +6,9 @@ import "./globals.css";
 import { I18nProvider } from "@/lib/i18n/client";
 import { directionFor, htmlLangFor } from "@/lib/i18n/config";
 import { getRequestLocale } from "@/lib/i18n/server";
+import { themeAttributeFor } from "@/lib/theme/config";
+import { getRequestTheme } from "@/lib/theme/server";
+import { themeBootScript } from "@/lib/theme/boot-script";
 
 export const metadata: Metadata = {
   title: {
@@ -59,10 +62,26 @@ export default async function RootLayout({
   // document language and the text direction always agree. Rendering is dynamic
   // because of that cookie; the app is a private portal, so this is intended.
   const locale = await getRequestLocale();
+  const theme = await getRequestTheme();
+  const themeAttribute = themeAttributeFor(theme);
 
   return (
-    <html dir={directionFor(locale)} lang={htmlLangFor(locale)}>
+    <html
+      data-theme={themeAttribute ?? undefined}
+      dir={directionFor(locale)}
+      lang={htmlLangFor(locale)}
+      style={themeAttribute ? { colorScheme: themeAttribute } : undefined}
+      suppressHydrationWarning
+    >
       <head>
+        {/*
+          The theme bootstrap runs before the body paints, so a visitor who
+          chose dark never sees a white flash while React hydrates.
+        */}
+        <script
+          dangerouslySetInnerHTML={{ __html: themeBootScript() }}
+          suppressHydrationWarning
+        />
         <script
           dangerouslySetInnerHTML={{ __html: perfMeasurePatch }}
           suppressHydrationWarning

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { createTranslator } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/server";
 
@@ -17,15 +18,16 @@ export default async function HomePage(): Promise<ReactNode> {
   return (
     <main className="mx-auto grid min-h-screen max-w-6xl place-items-center px-5 py-10 sm:px-8">
       <section className="w-full">
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
           <LanguageSwitcher />
+          <ThemeSwitcher />
         </div>
 
         <div className="mx-auto max-w-2xl text-center">
-          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[var(--brand)] text-white shadow-[0_14px_28px_rgba(20,108,148,0.26)]">
+          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[var(--brand)] text-[var(--on-brand)] shadow-[0_14px_28px_var(--shadow-brand)]">
             <BookOpenCheck aria-hidden="true" size={29} strokeWidth={2.4} />
           </div>
-          <p className="mt-7 text-sm font-bold uppercase tracking-[0.16em] text-[#47758b]">{t("common.brand")}</p>
+          <p className="mt-7 text-sm font-bold uppercase tracking-[0.16em] text-[var(--text-slate-600)]">{t("common.brand")}</p>
           <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-[var(--ink)] sm:text-5xl">{t("home.title")}</h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[var(--muted)] sm:text-lg">
             {t("home.subtitle")}
@@ -91,20 +93,20 @@ function AccessCard({
   tone: "sky" | "mint" | "gold" | "navy";
 }>): ReactNode {
   const toneClass = {
-    sky: "bg-[#e5f5fa] text-[#176e91] hover:border-[#80c8db]",
-    mint: "bg-[#e9f7ef] text-[#287255] hover:border-[#91cfad]",
-    gold: "bg-[#fff7e7] text-[#9a6713] hover:border-[#e8bf70]",
-    navy: "bg-[#e9eef8] text-[#314e79] hover:border-[#9fb4d8]",
+    sky: "bg-[var(--sky-400)] text-[var(--text-sky-750)] hover:border-[var(--border-hover-sky-strong)]",
+    mint: "bg-[var(--mint-200)] text-[var(--text-mint-600)] hover:border-[var(--border-hover-mint)]",
+    gold: "bg-[var(--gold-100)] text-[var(--text-gold-700)] hover:border-[var(--border-hover-gold)]",
+    navy: "bg-[var(--navy-200)] text-[var(--navy-600)] hover:border-[var(--border-hover-navy)]",
   }[tone];
 
   return (
     <Link
-      className={`group min-h-60 rounded-3xl border border-transparent p-6 shadow-[0_12px_35px_rgba(31,68,100,0.08)] transition hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(31,68,100,0.14)] ${toneClass}`}
+      className={`group min-h-60 rounded-3xl border border-transparent p-6 shadow-[0_12px_35px_var(--shadow-tint)] transition hover:-translate-y-1 hover:shadow-[0_18px_45px_var(--shadow-tint)] ${toneClass}`}
       href={href}
     >
-      <span className="grid size-12 place-items-center rounded-2xl bg-white/80 shadow-sm">{icon}</span>
+      <span className="grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] shadow-sm">{icon}</span>
       <span className="mt-10 block text-lg font-extrabold tracking-tight">{label}</span>
-      <span className="mt-3 block text-sm leading-6 text-[#52677e]">{description}</span>
+      <span className="mt-3 block text-sm leading-6 text-[var(--text-slate-550)]">{description}</span>
       <span className="mt-5 inline-flex text-sm font-bold underline-offset-4 group-hover:underline">{enterLabel}</span>
     </Link>
   );
