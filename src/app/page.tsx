@@ -2,58 +2,73 @@ import { BookOpenCheck, GraduationCap, ShieldCheck, UsersRound } from "lucide-re
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { createTranslator } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/server";
+
 export const metadata = {
   title: "Choisir un espace",
 };
 
-export default function HomePage(): ReactNode {
+export default async function HomePage(): Promise<ReactNode> {
+  const locale = await getRequestLocale();
+  const { t } = createTranslator(locale);
+
   return (
     <main className="mx-auto grid min-h-screen max-w-6xl place-items-center px-5 py-10 sm:px-8">
       <section className="w-full">
+        <div className="flex justify-end">
+          <LanguageSwitcher />
+        </div>
+
         <div className="mx-auto max-w-2xl text-center">
           <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[var(--brand)] text-white shadow-[0_14px_28px_rgba(20,108,148,0.26)]">
             <BookOpenCheck aria-hidden="true" size={29} strokeWidth={2.4} />
           </div>
-          <p className="mt-7 text-sm font-bold uppercase tracking-[0.16em] text-[#47758b]">Intila9a Foussana</p>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-[var(--ink)] sm:text-5xl">Choisissez votre espace</h1>
+          <p className="mt-7 text-sm font-bold uppercase tracking-[0.16em] text-[#47758b]">{t("common.brand")}</p>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] text-[var(--ink)] sm:text-5xl">{t("home.title")}</h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[var(--muted)] sm:text-lg">
-            Un portail conçu pour l’apprentissage, les familles et l’équipe éducative.
+            {t("home.subtitle")}
           </p>
         </div>
 
         <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <AccessCard
-            description="Consulter les cours, exercices et télécharger les documents de classe."
+            description={t("home.studentDescription")}
+            enterLabel={t("home.enter")}
             href="/student-space"
             icon={<GraduationCap aria-hidden="true" size={25} />}
-            label="Je suis élève"
+            label={t("home.student")}
             tone="sky"
           />
           <AccessCard
-            description="Accéder au suivi pédagogique et aux annonces scolaires pour les familles."
+            description={t("home.parentDescription")}
+            enterLabel={t("home.enter")}
             href="/parent-space"
             icon={<UsersRound aria-hidden="true" size={25} />}
-            label="Je suis parent"
+            label={t("home.parent")}
             tone="mint"
           />
           <AccessCard
-            description="Consulter les convocations & réunions de la Direction et publier pour vos classes."
+            description={t("home.teacherDescription")}
+            enterLabel={t("home.enter")}
             href="/teacher-access"
             icon={<BookOpenCheck aria-hidden="true" size={25} />}
-            label="Je suis enseignant"
+            label={t("home.teacher")}
             tone="gold"
           />
           <AccessCard
-            description="Superviser l’établissement, publier les annonces et modérer les contenus."
+            description={t("home.directorDescription")}
+            enterLabel={t("home.enter")}
             href="/director-access"
             icon={<ShieldCheck aria-hidden="true" size={25} />}
-            label="Je suis Direction"
+            label={t("home.director")}
             tone="navy"
           />
         </div>
 
         <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-6 text-[var(--muted)]">
-          Portail officiel de l’école primaire Intila9a Foussana — Classes de la 1<sup>re</sup> à la 6<sup>e</sup> année.
+          {t("home.footer")}
         </p>
       </section>
     </main>
@@ -62,12 +77,14 @@ export default function HomePage(): ReactNode {
 
 function AccessCard({
   description,
+  enterLabel,
   href,
   icon,
   label,
   tone,
 }: Readonly<{
   description: string;
+  enterLabel: string;
   href: string;
   icon: ReactNode;
   label: string;
@@ -88,7 +105,7 @@ function AccessCard({
       <span className="grid size-12 place-items-center rounded-2xl bg-white/80 shadow-sm">{icon}</span>
       <span className="mt-10 block text-lg font-extrabold tracking-tight">{label}</span>
       <span className="mt-3 block text-sm leading-6 text-[#52677e]">{description}</span>
-      <span className="mt-5 inline-flex text-sm font-bold underline-offset-4 group-hover:underline">Entrer dans l’espace</span>
+      <span className="mt-5 inline-flex text-sm font-bold underline-offset-4 group-hover:underline">{enterLabel}</span>
     </Link>
   );
 }

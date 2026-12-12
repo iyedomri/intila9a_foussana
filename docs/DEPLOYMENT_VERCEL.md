@@ -88,13 +88,17 @@ Dans **Settings → Environment Variables** sur Vercel :
 4. **Vérification d'origine et protection CSRF** :
    - Toutes les mutations (`POST`, `DELETE`) valident le jeton `X-CSRF-Token` et l'en-tête `Origin` correspondant à l'URL de l'application.
 
+5. **Choix du mode de publication et langues** :
+   - Chaque publication porte un champ `publication_type` (`PDF` ou `PUBLICATION`). La colonne est créée automatiquement au démarrage (`ALTER TABLE ... ADD COLUMN IF NOT EXISTS`) sur les bases existantes, et les publications antérieures sont requalifiées (PDF si un fichier existe, sinon publication).
+   - La langue (français / arabe) est choisie dans l’interface et enregistrée dans le cookie `intila9a_locale` via `POST /api/v1/locale`. Aucune variable d’environnement supplémentaire n’est nécessaire.
+
 ---
 
 ## 5. Checklist avant mise en ligne
 
 - [x] Vérification TypeScript : `npm run typecheck` (0 erreur).
 - [x] Vérification Linter : `npm run lint` (0 avertissement / 0 erreur).
-- [x] Tests unitaires automatisés : `npm test` (18 tests réussis).
+- [x] Tests unitaires automatisés : `npm test` (41 tests réussis).
 - [x] Compilation Next.js Turbopack : `npm run build` (génération statique & dynamique validée).
 - [x] Configuration des paquets externes serveur dans `next.config.ts`.
 - [x] Fichier `vercel.json` créé à la racine.

@@ -6,6 +6,6 @@ export const metadata = {
   title: "Espace Élève",
 };
 
-export default function StudentSpacePage(): ReactNode {
+export default async function StudentSpacePage(): Promise<ReactNode> {
   return <ReadOnlyGradePicker audience="Élève" />;
 }

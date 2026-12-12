@@ -3,6 +3,8 @@
 import { ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 
+import { useI18n } from "@/lib/i18n/client";
+
 interface CsrfResponse {
   readonly data?: {
     readonly token?: string;
@@ -35,6 +37,7 @@ async function requestCsrfToken(): Promise<string> {
 }
 
 export function LoginForm(): ReactNode {
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -66,7 +69,7 @@ export function LoginForm(): ReactNode {
       const body = (await response.json()) as LoginResponse;
 
       if (!response.ok) {
-        setError(body.error?.message ?? "Les identifiants transmis ne permettent pas de vous connecter.");
+        setError(body.error?.message ?? t("login.errorInvalid"));
         return;
       }
 
@@ -84,7 +87,7 @@ export function LoginForm(): ReactNode {
         : "/dashboard";
       window.location.assign(targetPath);
     } catch {
-      setError("La connexion sécurisée est indisponible. Réessayez.");
+      setError(t("login.errorGeneric"));
     } finally {
       setIsSubmitting(false);
     }
@@ -101,22 +104,22 @@ export function LoginForm(): ReactNode {
             <ShieldCheck aria-hidden="true" size={24} strokeWidth={2.2} />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">Connexion sécurisée</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">{t("login.title")}</h1>
             <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
-              Accédez à votre espace Intila9a Foussana.
+              {t("login.subtitle")}
             </p>
           </div>
         </div>
 
         <div className="space-y-5">
           <label className="grid gap-2 text-sm font-semibold text-[var(--ink)]" htmlFor="email">
-            Adresse e-mail ou identifiant
+            {t("login.emailLabel")}
             <input
               autoComplete="email"
               className="min-h-12 rounded-xl border border-[#bdcad8] bg-white px-4 text-base font-normal outline-none transition placeholder:text-[#8190a3] focus:border-[var(--brand)] focus:ring-4 focus:ring-[#bde5ef]"
               id="email"
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="directeur@ecole-foussana.tn ou enseignant@..."
+              placeholder={t("login.emailPlaceholder")}
               required
               type="text"
               value={email}
@@ -124,11 +127,11 @@ export function LoginForm(): ReactNode {
           </label>
 
           <label className="grid gap-2 text-sm font-semibold text-[var(--ink)]" htmlFor="password">
-            Mot de passe
+            {t("login.password")}
             <span className="relative">
               <input
                 autoComplete="current-password"
-                className="min-h-12 w-full rounded-xl border border-[#bdcad8] bg-white px-4 pr-12 text-base font-normal outline-none transition placeholder:text-[#8190a3] focus:border-[var(--brand)] focus:ring-4 focus:ring-[#bde5ef]"
+                className="min-h-12 w-full rounded-xl border border-[#bdcad8] bg-white px-4 pe-12 text-base font-normal outline-none transition placeholder:text-[#8190a3] focus:border-[var(--brand)] focus:ring-4 focus:ring-[#bde5ef]"
                 id="password"
                 onChange={(event) => setPassword(event.target.value)}
                 required
@@ -136,8 +139,8 @@ export function LoginForm(): ReactNode {
                 value={password}
               />
               <button
-                aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-[var(--muted)] hover:text-[var(--brand)]"
+                aria-label={showPassword ? t("access.hidePassword") : t("access.showPassword")}
+                className="absolute inset-y-0 end-0 grid w-12 place-items-center rounded-e-xl text-[var(--muted)] hover:text-[var(--brand)]"
                 onClick={() => setShowPassword((current) => !current)}
                 type="button"
               >
@@ -159,12 +162,12 @@ export function LoginForm(): ReactNode {
           type="submit"
         >
           {isSubmitting ? <LoaderCircle aria-hidden="true" className="animate-spin" size={18} /> : null}
-          {isSubmitting ? "Connexion sécurisée…" : "Se connecter"}
-          {!isSubmitting ? <ArrowRight aria-hidden="true" size={18} /> : null}
+          {isSubmitting ? t("login.submitting") : t("login.submit")}
+          {!isSubmitting ? <ArrowRight aria-hidden="true" className="rtl:rotate-180" size={18} /> : null}
         </button>
 
         <a className="mt-5 block text-center text-sm font-semibold text-[var(--brand)] underline-offset-4 hover:underline" href="/forgot-password">
-          Mot de passe oublié ?
+          {t("login.forgot")}
         </a>
       </form>
     </div>

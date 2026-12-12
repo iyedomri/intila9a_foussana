@@ -34,6 +34,11 @@ enum PostStatus {
   ARCHIVED
 }
 
+enum PostPublicationType {
+  PDF
+  PUBLICATION
+}
+
 enum EventAudience {
   TEACHERS
   STUDENTS_AND_PARENTS
@@ -179,6 +184,7 @@ model Post {
   authorId     String        @map("author_id") @db.Uuid
   type         PostType
   audience     PostAudience  @default(ALL)
+  publicationType PostPublicationType @default(PDF) @map("publication_type")
   title        String        @db.VarChar(160)
   description  String        @db.Text
   subjectId    String        @map("subject_id") @db.Uuid

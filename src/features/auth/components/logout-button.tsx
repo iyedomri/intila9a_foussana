@@ -3,6 +3,8 @@
 import { LogOut } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { useI18n } from "@/lib/i18n/client";
+
 interface CsrfResponse {
   readonly data?: { readonly token?: string };
 }
@@ -22,6 +24,7 @@ async function getCsrfToken(): Promise<string> {
 }
 
 export function LogoutButton(): ReactNode {
+  const { t } = useI18n();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   async function logout(): Promise<void> {
@@ -47,7 +50,7 @@ export function LogoutButton(): ReactNode {
       type="button"
     >
       <LogOut aria-hidden="true" size={17} />
-      {isLoggingOut ? "Déconnexion…" : "Déconnexion"}
+      {isLoggingOut ? t("logout.pending") : t("logout.label")}
     </button>
   );
 }

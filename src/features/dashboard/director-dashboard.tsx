@@ -24,6 +24,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { TeacherPostForm } from "@/features/posts/teacher-post-form";
+import { useI18n, type Translate } from "@/lib/i18n/client";
+import { formatFileSize, formatLongDateTime } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/config";
 import type { SessionPrincipal } from "@/server/auth/types";
 import type { DemoPostAudience, DemoPostType } from "@/server/posts/demo-post-store";
 
@@ -37,6 +40,7 @@ export interface PostItem {
   readonly description: string;
   readonly type: DemoPostType;
   readonly audience: DemoPostAudience;
+  readonly publicationType?: "PDF" | "PUBLICATION";
   readonly hasFile: boolean;
   readonly fileName?: string;
   readonly fileSize?: number;
@@ -49,38 +53,31 @@ interface CsrfResponse {
   readonly data?: { readonly token?: string };
 }
 
-function formatFileSize(bytes?: number): string {
-  if (!bytes) return "";
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
-}
-
-function audienceLabel(audience?: DemoPostAudience): string {
+function audienceLabel(audience: DemoPostAudience | undefined, t: Translate): string {
   switch (audience) {
     case "TEACHERS":
-      return "👨‍🏫 Enseignants uniquement";
+      return t("audiences.TEACHERS");
     case "STUDENTS":
-      return "🎒 Élèves uniquement";
+      return t("audiences.STUDENTS");
     case "PARENTS":
-      return "👨‍👩‍👧 Parents uniquement";
+      return t("audiences.PARENTS");
     case "ALL":
     default:
-      return "👥 Toute la communauté";
+      return t("audiences.ALL");
   }
 }
 
-function postTypeLabel(type: DemoPostType): { label: string; color: string } {
+function postTypeLabel(type: DemoPostType, t: Translate): { label: string; color: string } {
   switch (type) {
     case "ANNOUNCEMENT":
-      return { label: "Annonce", color: "bg-amber-100 text-amber-800 border-amber-300" };
+      return { label: t("postTypes.ANNOUNCEMENT"), color: "bg-amber-100 text-amber-800 border-amber-300" };
     case "EXAM":
-      return { label: "Examen", color: "bg-rose-100 text-rose-800 border-rose-300" };
+      return { label: t("postTypes.EXAM"), color: "bg-rose-100 text-rose-800 border-rose-300" };
     case "LESSON_NOTE":
-      return { label: "Leçon", color: "bg-sky-100 text-sky-800 border-sky-300" };
+      return { label: t("postTypes.LESSON_NOTE"), color: "bg-sky-100 text-sky-800 border-sky-300" };
     case "EXERCISE":
     default:
-      return { label: "Exercice", color: "bg-emerald-100 text-emerald-800 border-emerald-300" };
+      return { label: t("postTypes.EXERCISE"), color: "bg-emerald-100 text-emerald-800 border-emerald-300" };
   }
 }
 
@@ -97,6 +94,14 @@ async function requestCsrfToken(): Promise<string> {
   return body.data.token;
 }
 
+const REASON_KEYS = [
+  "reasonObsolete",
+  "reasonWrongClass",
+  "reasonDuplicate",
+  "reasonInvalid",
+  "reasonOther",
+] as const;
+
 export function DirectorDashboard({
   principal,
   sessionToken,
@@ -104,6 +109,7 @@ export function DirectorDashboard({
   principal: SessionPrincipal;
   sessionToken?: string;
 }>): ReactNode {
+  const { t, locale } = useI18n();
   const [activeTab, setActiveTab] = useState<"moderation" | "publish">("moderation");
   const [posts, setPosts] = useState<readonly PostItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -119,7 +125,7 @@ export function DirectorDashboard({
 
   // Deletion modal state
   const [postToDelete, setPostToDelete] = useState<PostItem | null>(null);
-  const [deleteReason, setDeleteReason] = useState("Information obsolète ou modification du programme");
+  const [deleteReason, setDeleteReason] = useState<string>("reasonObsolete");
   const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchPosts = useCallback(async () => {
@@ -148,14 +154,14 @@ export function DirectorDashboard({
       if (res.ok && data.data?.posts) {
         setPosts(data.data.posts);
       } else {
-        setErrorMessage("Impossible de charger les publications de l'école.");
+        setErrorMessage(t("director.errorLoad"));
       }
     } catch {
-      setErrorMessage("Erreur de connexion lors du chargement des publications.");
+      setErrorMessage(t("director.errorConnection"));
     } finally {
       setIsLoading(false);
     }
-  }, [sessionToken]);
+  }, [sessionToken, t]);
 
   useEffect(() => {
     fetchPosts();
@@ -166,7 +172,9 @@ export function DirectorDashboard({
     const total = posts.length;
     const active = posts.filter((p) => !p.deletedAt).length;
     const deleted = posts.filter((p) => Boolean(p.deletedAt)).length;
-    const withPdf = posts.filter((p) => p.hasFile && !p.deletedAt).length;
+    const withPdf = posts.filter(
+      (p) => !p.deletedAt && (p.publicationType === "PDF" || (p.publicationType === undefined && p.hasFile)),
+    ).length;
     const schoolWide = posts.filter((p) => p.grade === 0 && !p.deletedAt).length;
     return { total, active, deleted, withPdf, schoolWide };
   }, [posts]);
@@ -228,6 +236,8 @@ export function DirectorDashboard({
         ? `/api/v1/posts/${postToDelete.id}?auth=${encodeURIComponent(token)}`
         : `/api/v1/posts/${postToDelete.id}`;
 
+      const reason = t(`director.${deleteReason}`);
+
       const res = await fetch(url, {
         method: "DELETE",
         credentials: "same-origin",
@@ -236,21 +246,21 @@ export function DirectorDashboard({
           "X-CSRF-Token": csrfToken,
           ...(token ? { "X-Session-Token": token } : {}),
         },
-        body: JSON.stringify({ reason: deleteReason }),
+        body: JSON.stringify({ reason }),
       });
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err?.error?.message ?? "Erreur lors de la suppression.");
+        throw new Error(err?.error?.message ?? t("director.deleteError"));
       }
 
-      setSuccessMessage(`La publication "${postToDelete.title}" a été supprimée et archivée.`);
+      setSuccessMessage(t("director.successDeleted", { title: postToDelete.title }));
       setPostToDelete(null);
       await fetchPosts();
       setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err: unknown) {
       setErrorMessage(
-        err instanceof Error ? err.message : "Impossible de supprimer la publication.",
+        err instanceof Error ? err.message : t("director.deleteErrorGeneric"),
       );
     } finally {
       setIsDeleting(false);
@@ -260,47 +270,47 @@ export function DirectorDashboard({
   return (
     <div className="space-y-8">
       {/* KPI Cards */}
-      <section aria-label="Statistiques de publication" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <section aria-label={t("director.statActive")} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-[var(--muted)]">
-            <span className="text-xs font-bold uppercase tracking-wider">Publications actives</span>
+            <span className="text-xs font-bold uppercase tracking-wider">{t("director.statActive")}</span>
             <Layers aria-hidden="true" className="text-[var(--brand)]" size={18} />
           </div>
           <p className="mt-3 text-3xl font-black text-[var(--ink)]">{stats.active}</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">{stats.schoolWide} pour toute l’école</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t("director.statActiveHint", { count: stats.schoolWide })}</p>
         </div>
 
         <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-[var(--muted)]">
-            <span className="text-xs font-bold uppercase tracking-wider">Avec PDF joint</span>
+            <span className="text-xs font-bold uppercase tracking-wider">{t("director.statPdf")}</span>
             <FileCheck aria-hidden="true" className="text-emerald-600" size={18} />
           </div>
           <p className="mt-3 text-3xl font-black text-emerald-700">{stats.withPdf}</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">Téléchargeables par les familles</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t("director.statPdfHint")}</p>
         </div>
 
         <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-[var(--muted)]">
-            <span className="text-xs font-bold uppercase tracking-wider">Publications modérées</span>
+            <span className="text-xs font-bold uppercase tracking-wider">{t("director.statModerated")}</span>
             <ShieldAlert aria-hidden="true" className="text-rose-600" size={18} />
           </div>
           <p className="mt-3 text-3xl font-black text-rose-700">{stats.deleted}</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">Archivées avec motif</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t("director.statModeratedHint")}</p>
         </div>
 
         <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between text-[var(--muted)]">
-            <span className="text-xs font-bold uppercase tracking-wider">Totalité historique</span>
+            <span className="text-xs font-bold uppercase tracking-wider">{t("director.statTotal")}</span>
             <BookOpen aria-hidden="true" className="text-indigo-600" size={18} />
           </div>
           <p className="mt-3 text-3xl font-black text-indigo-700">{stats.total}</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">Toutes années confondues</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t("director.statTotalHint")}</p>
         </div>
       </section>
 
       {/* Tabs navigation */}
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--line)] pb-4 sm:flex-row sm:items-center">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "moderation"
@@ -311,7 +321,7 @@ export function DirectorDashboard({
             type="button"
           >
             <ShieldCheck aria-hidden="true" size={18} />
-            Modération des publications ({stats.active})
+            {t("director.tabModeration", { count: stats.active })}
           </button>
           <button
             className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
@@ -323,21 +333,21 @@ export function DirectorDashboard({
             type="button"
           >
             <PlusCircle aria-hidden="true" size={18} />
-            Publier une annonce / consigne
+            {t("director.tabPublish")}
           </button>
         </div>
 
         {activeTab === "moderation" ? (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-xs font-bold text-[var(--muted)] transition hover:text-[var(--ink)]"
               disabled={isLoading}
               onClick={() => fetchPosts()}
-              title="Rafraîchir la liste"
+              title={t("director.refreshTitle")}
               type="button"
             >
               <RefreshCw aria-hidden="true" className={isLoading ? "animate-spin" : ""} size={14} />
-              Actualiser
+              {t("director.refresh")}
             </button>
             <button
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
@@ -349,7 +359,7 @@ export function DirectorDashboard({
               type="button"
             >
               {showDeleted ? <EyeOff aria-hidden="true" size={14} /> : <Eye aria-hidden="true" size={14} />}
-              {showDeleted ? "Masquer les supprimées" : `Voir supprimées (${stats.deleted})`}
+              {showDeleted ? t("director.hideDeleted") : t("director.showDeleted", { count: stats.deleted })}
             </button>
           </div>
         ) : null}
@@ -363,7 +373,7 @@ export function DirectorDashboard({
             <p className="text-sm font-semibold">{successMessage}</p>
           </div>
           <button
-            aria-label="Fermer la notification"
+            aria-label={t("common.close")}
             className="text-emerald-700 hover:text-emerald-900"
             onClick={() => setSuccessMessage(null)}
             type="button"
@@ -380,7 +390,7 @@ export function DirectorDashboard({
             <p className="text-sm font-semibold">{errorMessage}</p>
           </div>
           <button
-            aria-label="Fermer la notification"
+            aria-label={t("common.close")}
             className="text-rose-700 hover:text-rose-900"
             onClick={() => setErrorMessage(null)}
             type="button"
@@ -398,11 +408,11 @@ export function DirectorDashboard({
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {/* Search */}
               <div className="relative">
-                <Search aria-hidden="true" className="absolute left-3 top-3 text-[var(--muted)]" size={16} />
+                <Search aria-hidden="true" className="absolute start-3 top-3 text-[var(--muted)]" size={16} />
                 <input
-                  className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 pl-9 pr-3 text-sm placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 ps-9 pe-3 text-sm placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:outline-none"
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Rechercher par titre, auteur…"
+                  placeholder={t("director.searchPlaceholder")}
                   type="text"
                   value={searchQuery}
                 />
@@ -411,16 +421,16 @@ export function DirectorDashboard({
               {/* Grade Filter */}
               <div className="relative">
                 <select
-                  aria-label="Filtrer par niveau ou classe"
+                  aria-label={t("director.gradeFilterLabel")}
                   className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
                   onChange={(e) => setGradeFilter(e.target.value)}
                   value={gradeFilter}
                 >
-                  <option value="ALL">🏫 Tous les niveaux</option>
-                  <option value="0">Toute l’école (Global)</option>
+                  <option value="ALL">{t("director.allGradesFilter")}</option>
+                  <option value="0">{t("common.schoolWide")}</option>
                   {[1, 2, 3, 4, 5, 6].map((g) => (
                     <option key={g} value={String(g)}>
-                      {g}e année
+                      {t("common.gradeShort", { grade: g })}
                     </option>
                   ))}
                 </select>
@@ -429,31 +439,31 @@ export function DirectorDashboard({
               {/* Audience Filter */}
               <div className="relative">
                 <select
-                  aria-label="Filtrer par public visé"
+                  aria-label={t("director.audienceFilterLabel")}
                   className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
                   onChange={(e) => setAudienceFilter(e.target.value)}
                   value={audienceFilter}
                 >
-                  <option value="ALL">👥 Tous les publics</option>
-                  <option value="TEACHERS">👨‍🏫 Enseignants uniquement</option>
-                  <option value="STUDENTS">🎒 Élèves uniquement</option>
-                  <option value="PARENTS">👨‍👩‍👧 Parents uniquement</option>
+                  <option value="ALL">{t("director.allAudiencesFilter")}</option>
+                  <option value="TEACHERS">{t("audiences.TEACHERS")}</option>
+                  <option value="STUDENTS">{t("audiences.STUDENTS")}</option>
+                  <option value="PARENTS">{t("audiences.PARENTS")}</option>
                 </select>
               </div>
 
               {/* Type Filter */}
               <div className="relative">
                 <select
-                  aria-label="Filtrer par type de contenu"
+                  aria-label={t("director.typeFilterLabel")}
                   className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
                   onChange={(e) => setTypeFilter(e.target.value)}
                   value={typeFilter}
                 >
-                  <option value="ALL">📑 Tous les types</option>
-                  <option value="ANNOUNCEMENT">Annonce</option>
-                  <option value="EXERCISE">Exercice</option>
-                  <option value="EXAM">Examen</option>
-                  <option value="LESSON_NOTE">Leçon</option>
+                  <option value="ALL">{t("director.allTypesFilter")}</option>
+                  <option value="ANNOUNCEMENT">{t("postTypes.ANNOUNCEMENT")}</option>
+                  <option value="EXERCISE">{t("postTypes.EXERCISE")}</option>
+                  <option value="EXAM">{t("postTypes.EXAM")}</option>
+                  <option value="LESSON_NOTE">{t("postTypes.LESSON_NOTE")}</option>
                 </select>
               </div>
             </div>
@@ -463,11 +473,9 @@ export function DirectorDashboard({
           {filteredPosts.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-[#bdcad8] bg-white p-12 text-center">
               <Filter aria-hidden="true" className="mx-auto text-[var(--muted)]" size={36} />
-              <p className="mt-4 text-base font-bold text-[var(--ink)]">Aucune publication trouvée</p>
+              <p className="mt-4 text-base font-bold text-[var(--ink)]">{t("director.emptyTitle")}</p>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                {showDeleted
-                  ? "Aucune publication n'a été supprimée ou archivée."
-                  : "Aucune publication ne correspond à vos filtres actuels."}
+                {showDeleted ? t("director.emptyDeleted") : t("director.emptyFiltered")}
               </p>
               <button
                 className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#eef7fa] px-4 py-2 text-xs font-bold text-[var(--brand)] hover:bg-[#e1f1f6]"
@@ -479,14 +487,15 @@ export function DirectorDashboard({
                 }}
                 type="button"
               >
-                Réinitialiser les filtres
+                {t("common.resetFilters")}
               </button>
             </div>
           ) : (
             <div className="space-y-4">
               {filteredPosts.map((post) => {
-                const typeStyle = postTypeLabel(post.type);
+                const typeStyle = postTypeLabel(post.type, t);
                 const isSchoolWide = post.grade === 0;
+                const isPdf = post.publicationType === "PDF" || (post.publicationType === undefined && post.hasFile);
 
                 return (
                   <article
@@ -504,11 +513,11 @@ export function DirectorDashboard({
                         <div className="flex flex-wrap items-center gap-2">
                           {isSchoolWide ? (
                             <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">
-                              🏫 Toute l’école
+                              {t("common.schoolWide")}
                             </span>
                           ) : (
                             <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-extrabold text-indigo-800">
-                              🎒 {post.grade}e année
+                              🎒 {t("common.gradeShort", { grade: post.grade })}
                             </span>
                           )}
 
@@ -518,8 +527,18 @@ export function DirectorDashboard({
                             {typeStyle.label}
                           </span>
 
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${
+                              isPdf
+                                ? "border-[#c9dcea] bg-[#eef4fb] text-[#1d4c78]"
+                                : "border-slate-200 bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            {isPdf ? `📄 ${t("publicationMode.pdfBadge")}` : `📝 ${t("publicationMode.publicationBadge")}`}
+                          </span>
+
                           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                            {audienceLabel(post.audience)}
+                            {audienceLabel(post.audience, t)}
                           </span>
 
                           <span className="text-xs font-bold text-[var(--muted)]">
@@ -535,21 +554,21 @@ export function DirectorDashboard({
 
                         {/* File Attachment */}
                         {post.hasFile && post.fileName ? (
-                          <div className="inline-flex items-center gap-3 rounded-2xl border border-[#b2dde7] bg-[#f0f8fa] px-4 py-2 text-xs">
+                          <div className="inline-flex flex-wrap items-center gap-3 rounded-2xl border border-[#b2dde7] bg-[#f0f8fa] px-4 py-2 text-xs">
                             <FileText aria-hidden="true" className="text-[var(--brand)]" size={16} />
                             <div>
                               <span className="font-bold text-[#176281]">{post.fileName}</span>
                               {post.fileSize ? (
-                                <span className="ml-1 text-[#5b879c]">({formatFileSize(post.fileSize)})</span>
+                                <span className="ms-1 text-[#5b879c]">({formatFileSize(post.fileSize, locale)})</span>
                               ) : null}
                             </div>
                             <a
-                              className="ml-2 inline-flex items-center gap-1 font-bold text-[var(--brand)] hover:underline"
+                              className="ms-2 inline-flex items-center gap-1 font-bold text-[var(--brand)] hover:underline"
                               download={post.fileName}
                               href={`/api/v1/posts/${post.id}/file`}
                             >
                               <Download aria-hidden="true" size={13} />
-                              Télécharger
+                              {t("studentParent.download")}
                             </a>
                           </div>
                         ) : null}
@@ -557,52 +576,41 @@ export function DirectorDashboard({
                         {/* Meta: Author & Date */}
                         <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)] pt-1">
                           <span>
-                            Par <strong className="text-[var(--ink)]">{post.authorName}</strong> (
-                            {post.authorRole === "DIRECTOR" ? "Direction" : "Enseignant"})
+                            {t("common.by")} <strong className="text-[var(--ink)]">{post.authorName}</strong> (
+                            {post.authorRole === "DIRECTOR" ? t("common.roleDirectorShort") : t("common.roleTeacherShort")})
                           </span>
                           <span>·</span>
-                          <span>{new Date(post.createdAt).toLocaleDateString("fr-TN", {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}</span>
+                          <span>{formatLongDateTime(post.createdAt, locale as Locale)}</span>
                         </div>
 
                         {/* Deleted notice if applicable */}
                         {post.deletedAt ? (
                           <div className="rounded-xl border border-rose-200 bg-rose-100/70 px-4 py-2.5 text-xs text-rose-900">
-                            <span className="font-bold">🚫 Publication supprimée / masquée :</span>{" "}
-                            {post.deletedReason ?? "Supprimée par la Direction"} le{" "}
-                            {new Date(post.deletedAt).toLocaleDateString("fr-TN", {
-                              day: "numeric",
-                              month: "long",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            <span className="font-bold">{t("director.deletedNotice")}</span>{" "}
+                            {post.deletedReason ?? t("director.deletedNoticeFallback")} ·{" "}
+                            {formatLongDateTime(post.deletedAt, locale as Locale)}
                           </div>
                         ) : null}
                       </div>
 
                       {/* Right: Actions */}
-                      <div className="flex shrink-0 items-center gap-2 pt-2 lg:pt-0">
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 pt-2 lg:pt-0">
                         {!post.deletedAt ? (
                           <button
                             className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-xs font-bold text-rose-700 shadow-sm transition hover:bg-rose-50 hover:border-rose-300"
                             onClick={() => {
                               setPostToDelete(post);
-                              setDeleteReason("Information obsolète ou modification du programme");
+                              setDeleteReason("reasonObsolete");
                             }}
                             type="button"
                           >
                             <Trash2 aria-hidden="true" size={15} />
-                            Supprimer
+                            {t("director.deleteButton")}
                           </button>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 rounded-xl bg-rose-200/60 px-3 py-1.5 text-xs font-bold text-rose-800">
                             <ShieldAlert aria-hidden="true" size={14} />
-                            Archivée
+                            {t("director.archived")}
                           </span>
                         )}
 
@@ -612,7 +620,7 @@ export function DirectorDashboard({
                           target="_blank"
                         >
                           <Eye aria-hidden="true" size={14} />
-                          Aperçu public
+                          {t("director.previewPublic")}
                         </Link>
                       </div>
                     </div>
@@ -634,10 +642,10 @@ export function DirectorDashboard({
               </div>
               <div>
                 <h2 className="text-xl font-bold text-[var(--ink)]">
-                  Publication officielle de la Direction
+                  {t("director.publishHeading")}
                 </h2>
                 <p className="mt-1 text-sm text-[var(--muted)]">
-                  Publiez une annonce administrative, une consigne sanitaire, une note pour un niveau spécifique ou toute l’école avec fichier PDF téléchargeable.
+                  {t("director.publishDescription")}
                 </p>
               </div>
             </div>
@@ -645,10 +653,10 @@ export function DirectorDashboard({
 
           <TeacherPostForm
             allowSchoolWide={true}
-            defaultAuthorName={`${principal.firstName} ${principal.lastName} (Direction)`}
-            defaultSubject="Direction de l'école"
+            defaultAuthorName={`${principal.firstName} ${principal.lastName} (${t("common.roleDirectorShort")})`}
+            defaultSubject={t("common.roleDirectorShort")}
             onPostCreated={() => {
-              setSuccessMessage("Votre publication a été transmise avec succès.");
+              setSuccessMessage(t("director.successPublished"));
               fetchPosts();
               setActiveTab("moderation");
             }}
@@ -669,17 +677,18 @@ export function DirectorDashboard({
               <div className="grid size-10 place-items-center rounded-xl bg-rose-100">
                 <AlertTriangle aria-hidden="true" size={22} />
               </div>
-              <h3 className="text-lg font-bold">Confirmer la suppression</h3>
+              <h3 className="text-lg font-bold">{t("director.modalTitle")}</h3>
             </div>
 
             <p className="mt-4 text-sm text-[var(--muted)]">
-              Êtes-vous sûr de vouloir retirer la publication{" "}
-              <strong className="text-[var(--ink)]">"{postToDelete.title}"</strong> ? Elle ne sera plus visible par les élèves ni les parents dans le fil de classe.
+              {t("director.modalBody")}{" "}
+              <strong className="text-[var(--ink)]">« {postToDelete.title} »</strong>
+              {t("director.modalBodyTail")}
             </p>
 
             <div className="mt-5">
               <label className="block text-xs font-bold text-[var(--ink)]" htmlFor="delete-reason">
-                Motif de la modération (archivé pour l'audit)
+                {t("director.modalReasonLabel")}
               </label>
               <select
                 className="mt-2 w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] p-3 text-sm focus:border-rose-500 focus:outline-none"
@@ -687,19 +696,11 @@ export function DirectorDashboard({
                 onChange={(e) => setDeleteReason(e.target.value)}
                 value={deleteReason}
               >
-                <option value="Information obsolète ou modification du programme">
-                  Information obsolète ou modification du programme
-                </option>
-                <option value="Erreur de classe ou de niveau cible">
-                  Erreur de classe ou de niveau cible
-                </option>
-                <option value="Doublon d’un devoir déjà publié">
-                  Doublon d’un devoir déjà publié
-                </option>
-                <option value="Document PDF ou consigne non conforme">
-                  Document PDF ou consigne non conforme
-                </option>
-                <option value="Autre motif administratif">Autre motif administratif</option>
+                {REASON_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {t(`director.${key}`)}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -710,7 +711,7 @@ export function DirectorDashboard({
                 onClick={() => setPostToDelete(null)}
                 type="button"
               >
-                Annuler
+                {t("common.cancel")}
               </button>
               <button
                 className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
@@ -718,7 +719,7 @@ export function DirectorDashboard({
                 onClick={handleDeletePost}
                 type="button"
               >
-                {isDeleting ? "Suppression…" : "Confirmer le retrait"}
+                {isDeleting ? t("director.modalDeleting") : t("director.modalConfirm")}
               </button>
             </div>
           </div>
