@@ -34,6 +34,12 @@ export const fr = {
     switchToArabic: "التبديل إلى العربية",
     rtlNote: "L’arabe s’affiche de droite à gauche.",
   },
+  theme: {
+    label: "Apparence",
+    light: "Thème clair",
+    dark: "Thème sombre",
+    system: "Suivre le système",
+  },
   roles: {
     DIRECTOR: "Direction",
     TEACHER: "Enseignant",
@@ -68,10 +74,6 @@ export const fr = {
   languageSwitch: {
     label: "Langue de l’interface",
   },
-  demoAccess: {
-    directorCode: "Mot de passe Direction : fethi2026",
-    teacherCode: "Mot de passe Enseignant : intila9a2027",
-  },
   home: {
     title: "Choisissez votre espace",
     subtitle: "Un portail conçu pour l’apprentissage, les familles et l’équipe éducative.",
@@ -96,7 +98,7 @@ export const fr = {
   },
   studentParent: {
     chooseLevel: "Choisissez votre niveau",
-    chooseLevelDescription: "Consultez les cours, exercices, examens et publications de démonstration pour une classe. Cet espace est uniquement en lecture et téléchargement.",
+    chooseLevelDescription: "Consultez les cours, exercices, examens et publications d’une classe. Cet espace est uniquement en lecture et téléchargement.",
     backToLevels: "Retour aux niveaux",
     feedTitle: "Publications de la classe",
     feedDescription: "Les enseignants publient les exercices, examens, notes de cours et annonces dans ce fil, avec leurs documents PDF téléchargeables.",
@@ -106,7 +108,7 @@ export const fr = {
     download: "Télécharger",
     downloadLink: "Télécharger le document PDF",
     readOnlyTitle: "Lecture seule",
-    readOnlyDescription: "Aucun contenu personnel n’est utilisé dans cet aperçu. Dans la plateforme publiée, le service applique l’autorisation de classe avant de montrer un post ou de délivrer son lien de téléchargement.",
+    readOnlyDescription: "Cet espace applique l’autorisation par classe : un post et son lien de téléchargement ne sont affichés qu’aux personnes rattachées à cette classe.",
     publishedOn: "Publié le {date}",
   },
   access: {
@@ -121,7 +123,6 @@ export const fr = {
     submitting: "Connexion sécurisée…",
     errorInvalid: "Mot de passe incorrect. Réessayez.",
     errorGeneric: "La connexion sécurisée est indisponible. Réessayez.",
-    demoHint: "Accès de démonstration local",
   },
   login: {
     title: "Connexion sécurisée",
@@ -275,7 +276,7 @@ export const fr = {
     deletedNoticeFallback: "Supprimée par la Direction",
     deleteButton: "Supprimer",
     archived: "Archivée",
-    previewPublic: "Aperçu public",
+    previewPublic: "Voir dans l’espace élèves",
     publishHeading: "Publication officielle de la Direction",
     publishDescription: "Publiez une annonce administrative, une consigne sanitaire, une note pour un niveau spécifique ou toute l’école, en fichier PDF téléchargeable ou en publication directe.",
     successPublished: "Votre publication a été transmise avec succès.",

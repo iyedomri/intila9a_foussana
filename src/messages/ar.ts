@@ -36,6 +36,12 @@ export const ar: Messages = {
     switchToArabic: "التبديل إلى العربية",
     rtlNote: "تُعرض الواجهة العربية من اليمين إلى اليسار.",
   },
+  theme: {
+    label: "المظهر",
+    light: "مظهر فاتح",
+    dark: "مظهر داكن",
+    system: "حسب النظام",
+  },
   roles: {
     DIRECTOR: "الإدارة",
     TEACHER: "أستاذ(ة)",
@@ -70,10 +76,6 @@ export const ar: Messages = {
   languageSwitch: {
     label: "لغة الواجهة",
   },
-  demoAccess: {
-    directorCode: "كلمة مرور الإدارة: fethi2026",
-    teacherCode: "كلمة مرور الأستاذ: intila9a2027",
-  },
   home: {
     title: "اختر فضائك",
     subtitle: "بوابة صُممت للتعلّم وللعائلات وللفريق التربوي.",
@@ -98,7 +100,7 @@ export const ar: Messages = {
   },
   studentParent: {
     chooseLevel: "اختر مستواك الدراسي",
-    chooseLevelDescription: "اطّلع على الدروس والتمارين والامتحانات والمنشورات التجريبية لقسم ما. هذا الفضاء للقراءة والتحميل فقط.",
+    chooseLevelDescription: "اطّلع على الدروس والتمارين والامتحانات والمنشورات الخاصة بقسم ما. هذا الفضاء للقراءة والتحميل فقط.",
     backToLevels: "العودة إلى المستويات",
     feedTitle: "منشورات القسم",
     feedDescription: "ينشر الأساتذة التمارين والامتحانات ودروس التقوية والإعلانات في هذه القائمة، مع وثائق PDF قابلة للتحميل.",
@@ -108,7 +110,7 @@ export const ar: Messages = {
     download: "تحميل",
     downloadLink: "تحميل وثيقة PDF",
     readOnlyTitle: "قراءة فقط",
-    readOnlyDescription: "لا يُستعمل أي محتوى شخصي في هذه المعاينة. في النسخة المنشورة، يطبّق الخادم صلاحيات القسم قبل عرض المنشور أو تسليم رابط تحميله.",
+    readOnlyDescription: "يطبّق هذا الفضاء صلاحيات القسم: لا يظهر المنشور ولا رابط تحميله إلا للأشخاص المرتبطين بهذا القسم.",
     publishedOn: "نُشر في {date}",
   },
   access: {
@@ -123,7 +125,6 @@ export const ar: Messages = {
     submitting: "جارٍ الاتصال الآمن…",
     errorInvalid: "كلمة المرور غير صحيحة. أعد المحاولة.",
     errorGeneric: "الاتصال الآمن غير متاح حالياً. أعد المحاولة.",
-    demoHint: "حساب تجريبي محلي",
   },
   login: {
     title: "اتصال آمن",
@@ -277,7 +278,7 @@ export const ar: Messages = {
     deletedNoticeFallback: "حُذف من الإدارة",
     deleteButton: "حذف",
     archived: "مؤرشف",
-    previewPublic: "معاينة عمومية",
+    previewPublic: "عرض في فضاء التلاميذ",
     publishHeading: "النشر الرسمي للإدارة",
     publishDescription: "انشر إعلاناً إدارياً أو تعليمة صحية أو مذكرة لمستوى معيّن أو لكامل المدرسة، بوثيقة PDF قابلة للتحميل أو كمنشور مباشر.",
     successPublished: "تم إرسال منشورك بنجاح.",

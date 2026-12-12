@@ -70,14 +70,14 @@ function audienceLabel(audience: DemoPostAudience | undefined, t: Translate): st
 function postTypeLabel(type: DemoPostType, t: Translate): { label: string; color: string } {
   switch (type) {
     case "ANNOUNCEMENT":
-      return { label: t("postTypes.ANNOUNCEMENT"), color: "bg-amber-100 text-amber-800 border-amber-300" };
+      return { label: t("postTypes.ANNOUNCEMENT"), color: "bg-[var(--state-warn-100)] text-[var(--state-warn-800)] border-[var(--state-warn-300)]" };
     case "EXAM":
-      return { label: t("postTypes.EXAM"), color: "bg-rose-100 text-rose-800 border-rose-300" };
+      return { label: t("postTypes.EXAM"), color: "bg-[var(--state-danger-100)] text-[var(--state-danger-800)] border-[var(--state-danger-300)]" };
     case "LESSON_NOTE":
       return { label: t("postTypes.LESSON_NOTE"), color: "bg-sky-100 text-sky-800 border-sky-300" };
     case "EXERCISE":
     default:
-      return { label: t("postTypes.EXERCISE"), color: "bg-emerald-100 text-emerald-800 border-emerald-300" };
+      return { label: t("postTypes.EXERCISE"), color: "bg-[var(--state-ok-100)] text-[var(--state-ok-800)] border-[var(--state-ok-300)]" };
   }
 }
 
@@ -135,7 +135,7 @@ export function DirectorDashboard({
       let token = sessionToken;
       if (!token && typeof window !== "undefined") {
         token =
-          sessionStorage.getItem("intila9a_demo_session") ??
+          sessionStorage.getItem("intila9a_session_token") ??
           new URLSearchParams(window.location.search).get("auth") ??
           undefined;
       }
@@ -227,7 +227,7 @@ export function DirectorDashboard({
       let token = sessionToken;
       if (!token && typeof window !== "undefined") {
         token =
-          sessionStorage.getItem("intila9a_demo_session") ??
+          sessionStorage.getItem("intila9a_session_token") ??
           new URLSearchParams(window.location.search).get("auth") ??
           undefined;
       }
@@ -271,7 +271,7 @@ export function DirectorDashboard({
     <div className="space-y-8">
       {/* KPI Cards */}
       <section aria-label={t("director.statActive")} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
           <div className="flex items-center justify-between text-[var(--muted)]">
             <span className="text-xs font-bold uppercase tracking-wider">{t("director.statActive")}</span>
             <Layers aria-hidden="true" className="text-[var(--brand)]" size={18} />
@@ -280,25 +280,25 @@ export function DirectorDashboard({
           <p className="mt-1 text-xs text-[var(--muted)]">{t("director.statActiveHint", { count: stats.schoolWide })}</p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
           <div className="flex items-center justify-between text-[var(--muted)]">
             <span className="text-xs font-bold uppercase tracking-wider">{t("director.statPdf")}</span>
-            <FileCheck aria-hidden="true" className="text-emerald-600" size={18} />
+            <FileCheck aria-hidden="true" className="text-[var(--state-ok-600)]" size={18} />
           </div>
-          <p className="mt-3 text-3xl font-black text-emerald-700">{stats.withPdf}</p>
+          <p className="mt-3 text-3xl font-black text-[var(--state-ok-700)]">{stats.withPdf}</p>
           <p className="mt-1 text-xs text-[var(--muted)]">{t("director.statPdfHint")}</p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
           <div className="flex items-center justify-between text-[var(--muted)]">
             <span className="text-xs font-bold uppercase tracking-wider">{t("director.statModerated")}</span>
-            <ShieldAlert aria-hidden="true" className="text-rose-600" size={18} />
+            <ShieldAlert aria-hidden="true" className="text-[var(--state-danger-600)]" size={18} />
           </div>
-          <p className="mt-3 text-3xl font-black text-rose-700">{stats.deleted}</p>
+          <p className="mt-3 text-3xl font-black text-[var(--state-danger-700)]">{stats.deleted}</p>
           <p className="mt-1 text-xs text-[var(--muted)]">{t("director.statModeratedHint")}</p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
           <div className="flex items-center justify-between text-[var(--muted)]">
             <span className="text-xs font-bold uppercase tracking-wider">{t("director.statTotal")}</span>
             <BookOpen aria-hidden="true" className="text-indigo-600" size={18} />
@@ -314,8 +314,8 @@ export function DirectorDashboard({
           <button
             className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "moderation"
-                ? "bg-[var(--brand)] text-white shadow-sm"
-                : "bg-white text-[var(--muted)] hover:bg-[#f1f7fa] hover:text-[var(--ink)]"
+                ? "bg-[var(--brand)] text-[var(--on-brand)] shadow-sm"
+                : "bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--line-soft)] hover:text-[var(--ink)]"
             }`}
             onClick={() => setActiveTab("moderation")}
             type="button"
@@ -326,8 +326,8 @@ export function DirectorDashboard({
           <button
             className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "publish"
-                ? "bg-[var(--brand)] text-white shadow-sm"
-                : "bg-white text-[var(--muted)] hover:bg-[#f1f7fa] hover:text-[var(--ink)]"
+                ? "bg-[var(--brand)] text-[var(--on-brand)] shadow-sm"
+                : "bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--line-soft)] hover:text-[var(--ink)]"
             }`}
             onClick={() => setActiveTab("publish")}
             type="button"
@@ -340,7 +340,7 @@ export function DirectorDashboard({
         {activeTab === "moderation" ? (
           <div className="flex flex-wrap items-center gap-2">
             <button
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-xs font-bold text-[var(--muted)] transition hover:text-[var(--ink)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--muted)] transition hover:text-[var(--ink)]"
               disabled={isLoading}
               onClick={() => fetchPosts()}
               title={t("director.refreshTitle")}
@@ -352,8 +352,8 @@ export function DirectorDashboard({
             <button
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
                 showDeleted
-                  ? "border-rose-300 bg-rose-50 text-rose-700"
-                  : "border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--ink)]"
+                  ? "border-[var(--state-danger-300)] bg-[var(--state-danger-050)] text-[var(--state-danger-700)]"
+                  : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]"
               }`}
               onClick={() => setShowDeleted(!showDeleted)}
               type="button"
@@ -367,14 +367,14 @@ export function DirectorDashboard({
 
       {/* Notifications */}
       {successMessage ? (
-        <div className="flex items-center justify-between rounded-2xl bg-emerald-50 border border-emerald-200 px-5 py-4 text-emerald-800" role="status">
+        <div className="flex items-center justify-between rounded-2xl bg-[var(--state-ok-050)] border border-[var(--state-ok-200)] px-5 py-4 text-[var(--state-ok-800)]" role="status">
           <div className="flex items-center gap-3">
-            <CheckCircle2 aria-hidden="true" className="text-emerald-600" size={20} />
+            <CheckCircle2 aria-hidden="true" className="text-[var(--state-ok-600)]" size={20} />
             <p className="text-sm font-semibold">{successMessage}</p>
           </div>
           <button
             aria-label={t("common.close")}
-            className="text-emerald-700 hover:text-emerald-900"
+            className="text-[var(--state-ok-700)] hover:text-[var(--state-ok-900)]"
             onClick={() => setSuccessMessage(null)}
             type="button"
           >
@@ -384,14 +384,14 @@ export function DirectorDashboard({
       ) : null}
 
       {errorMessage ? (
-        <div className="flex items-center justify-between rounded-2xl bg-rose-50 border border-rose-200 px-5 py-4 text-rose-800" role="alert">
+        <div className="flex items-center justify-between rounded-2xl bg-[var(--state-danger-050)] border border-[var(--state-danger-200)] px-5 py-4 text-[var(--state-danger-800)]" role="alert">
           <div className="flex items-center gap-3">
-            <AlertTriangle aria-hidden="true" className="text-rose-600" size={20} />
+            <AlertTriangle aria-hidden="true" className="text-[var(--state-danger-600)]" size={20} />
             <p className="text-sm font-semibold">{errorMessage}</p>
           </div>
           <button
             aria-label={t("common.close")}
-            className="text-rose-700 hover:text-rose-900"
+            className="text-[var(--state-danger-700)] hover:text-[var(--state-danger-900)]"
             onClick={() => setErrorMessage(null)}
             type="button"
           >
@@ -404,13 +404,13 @@ export function DirectorDashboard({
       {activeTab === "moderation" ? (
         <section className="space-y-6">
           {/* Filter Bar */}
-          <div className="rounded-2xl border border-[var(--line)] bg-white p-4 shadow-sm">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {/* Search */}
               <div className="relative">
                 <Search aria-hidden="true" className="absolute start-3 top-3 text-[var(--muted)]" size={16} />
                 <input
-                  className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 ps-9 pe-3 text-sm placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--sky-100)] py-2 ps-9 pe-3 text-sm placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:outline-none"
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t("director.searchPlaceholder")}
                   type="text"
@@ -422,7 +422,7 @@ export function DirectorDashboard({
               <div className="relative">
                 <select
                   aria-label={t("director.gradeFilterLabel")}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--sky-100)] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
                   onChange={(e) => setGradeFilter(e.target.value)}
                   value={gradeFilter}
                 >
@@ -440,7 +440,7 @@ export function DirectorDashboard({
               <div className="relative">
                 <select
                   aria-label={t("director.audienceFilterLabel")}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--sky-100)] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
                   onChange={(e) => setAudienceFilter(e.target.value)}
                   value={audienceFilter}
                 >
@@ -455,7 +455,7 @@ export function DirectorDashboard({
               <div className="relative">
                 <select
                   aria-label={t("director.typeFilterLabel")}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--sky-100)] py-2 px-3 text-sm focus:border-[var(--brand)] focus:outline-none"
                   onChange={(e) => setTypeFilter(e.target.value)}
                   value={typeFilter}
                 >
@@ -471,14 +471,14 @@ export function DirectorDashboard({
 
           {/* Posts Feed / List */}
           {filteredPosts.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[#bdcad8] bg-white p-12 text-center">
+            <div className="rounded-3xl border border-dashed border-[var(--border-input)] bg-[var(--surface)] p-12 text-center">
               <Filter aria-hidden="true" className="mx-auto text-[var(--muted)]" size={36} />
               <p className="mt-4 text-base font-bold text-[var(--ink)]">{t("director.emptyTitle")}</p>
               <p className="mt-1 text-sm text-[var(--muted)]">
                 {showDeleted ? t("director.emptyDeleted") : t("director.emptyFiltered")}
               </p>
               <button
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#eef7fa] px-4 py-2 text-xs font-bold text-[var(--brand)] hover:bg-[#e1f1f6]"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--border-sky-150)] px-4 py-2 text-xs font-bold text-[var(--brand)] hover:bg-[var(--sky-200)]"
                 onClick={() => {
                   setSearchQuery("");
                   setGradeFilter("ALL");
@@ -501,8 +501,8 @@ export function DirectorDashboard({
                   <article
                     className={`rounded-3xl border p-6 shadow-sm transition hover:shadow-md ${
                       post.deletedAt
-                        ? "border-rose-200 bg-rose-50/40"
-                        : "border-[var(--line)] bg-white"
+                        ? "border-[var(--state-danger-200)] bg-[var(--state-danger-050)]/40"
+                        : "border-[var(--line)] bg-[var(--surface)]"
                     }`}
                     key={post.id}
                   >
@@ -512,7 +512,7 @@ export function DirectorDashboard({
                         {/* Tags */}
                         <div className="flex flex-wrap items-center gap-2">
                           {isSchoolWide ? (
-                            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">
+                            <span className="rounded-full bg-[var(--state-warn-100)] px-3 py-1 text-xs font-extrabold text-[var(--state-warn-800)]">
                               {t("common.schoolWide")}
                             </span>
                           ) : (
@@ -530,14 +530,14 @@ export function DirectorDashboard({
                           <span
                             className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${
                               isPdf
-                                ? "border-[#c9dcea] bg-[#eef4fb] text-[#1d4c78]"
-                                : "border-slate-200 bg-slate-100 text-slate-700"
+                                ? "border-[var(--border-sky-400)] bg-[var(--navy-100)] text-[var(--navy-700)]"
+                                : "border-[var(--line)] bg-[var(--line-soft)] text-[var(--text-slate-550)]"
                             }`}
                           >
                             {isPdf ? `📄 ${t("publicationMode.pdfBadge")}` : `📝 ${t("publicationMode.publicationBadge")}`}
                           </span>
 
-                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                          <span className="rounded-full bg-[var(--line-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-slate-550)]">
                             {audienceLabel(post.audience, t)}
                           </span>
 
@@ -554,12 +554,12 @@ export function DirectorDashboard({
 
                         {/* File Attachment */}
                         {post.hasFile && post.fileName ? (
-                          <div className="inline-flex flex-wrap items-center gap-3 rounded-2xl border border-[#b2dde7] bg-[#f0f8fa] px-4 py-2 text-xs">
+                          <div className="inline-flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border-sky-700)] bg-[var(--border-sky-100)] px-4 py-2 text-xs">
                             <FileText aria-hidden="true" className="text-[var(--brand)]" size={16} />
                             <div>
-                              <span className="font-bold text-[#176281]">{post.fileName}</span>
+                              <span className="font-bold text-[var(--text-sky-800)]">{post.fileName}</span>
                               {post.fileSize ? (
-                                <span className="ms-1 text-[#5b879c]">({formatFileSize(post.fileSize, locale)})</span>
+                                <span className="ms-1 text-[var(--text-slate-600)]">({formatFileSize(post.fileSize, locale)})</span>
                               ) : null}
                             </div>
                             <a
@@ -585,7 +585,7 @@ export function DirectorDashboard({
 
                         {/* Deleted notice if applicable */}
                         {post.deletedAt ? (
-                          <div className="rounded-xl border border-rose-200 bg-rose-100/70 px-4 py-2.5 text-xs text-rose-900">
+                          <div className="rounded-xl border border-[var(--state-danger-200)] bg-[var(--state-danger-100)]/70 px-4 py-2.5 text-xs text-[var(--state-danger-900)]">
                             <span className="font-bold">{t("director.deletedNotice")}</span>{" "}
                             {post.deletedReason ?? t("director.deletedNoticeFallback")} ·{" "}
                             {formatLongDateTime(post.deletedAt, locale as Locale)}
@@ -597,7 +597,7 @@ export function DirectorDashboard({
                       <div className="flex shrink-0 flex-wrap items-center gap-2 pt-2 lg:pt-0">
                         {!post.deletedAt ? (
                           <button
-                            className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-xs font-bold text-rose-700 shadow-sm transition hover:bg-rose-50 hover:border-rose-300"
+                            className="inline-flex items-center gap-2 rounded-xl border border-[var(--state-danger-200)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--state-danger-700)] shadow-sm transition hover:bg-[var(--state-danger-050)] hover:border-[var(--state-danger-300)]"
                             onClick={() => {
                               setPostToDelete(post);
                               setDeleteReason("reasonObsolete");
@@ -608,14 +608,14 @@ export function DirectorDashboard({
                             {t("director.deleteButton")}
                           </button>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-xl bg-rose-200/60 px-3 py-1.5 text-xs font-bold text-rose-800">
+                          <span className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--state-danger-200)]/60 px-3 py-1.5 text-xs font-bold text-[var(--state-danger-800)]">
                             <ShieldAlert aria-hidden="true" size={14} />
                             {t("director.archived")}
                           </span>
                         )}
 
                         <Link
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-xs font-bold text-[var(--muted)] transition hover:text-[var(--ink)]"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--muted)] transition hover:text-[var(--ink)]"
                           href={post.grade === 0 ? "/student-space" : `/student-space/grade/${post.grade}`}
                           target="_blank"
                         >
@@ -635,9 +635,9 @@ export function DirectorDashboard({
       {/* Tab: Publish Announcement / Post */}
       {activeTab === "publish" ? (
         <section className="space-y-6">
-          <div className="rounded-3xl border border-[var(--line)] bg-gradient-to-br from-[#edf9fc] to-white p-6 sm:p-8">
+          <div className="rounded-3xl border border-[var(--line)] bg-gradient-to-br from-[var(--sky-250)] to-[var(--surface)] p-6 sm:p-8">
             <div className="flex items-start gap-4">
-              <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--brand)] text-white shadow-sm">
+              <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--brand)] text-[var(--on-brand)] shadow-sm">
                 <Megaphone aria-hidden="true" size={24} />
               </div>
               <div>
@@ -672,9 +672,9 @@ export function DirectorDashboard({
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           role="dialog"
         >
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-            <div className="flex items-center gap-3 text-rose-700">
-              <div className="grid size-10 place-items-center rounded-xl bg-rose-100">
+          <div className="w-full max-w-lg rounded-3xl bg-[var(--surface)] p-6 shadow-2xl sm:p-8">
+            <div className="flex items-center gap-3 text-[var(--state-danger-700)]">
+              <div className="grid size-10 place-items-center rounded-xl bg-[var(--state-danger-100)]">
                 <AlertTriangle aria-hidden="true" size={22} />
               </div>
               <h3 className="text-lg font-bold">{t("director.modalTitle")}</h3>
@@ -691,7 +691,7 @@ export function DirectorDashboard({
                 {t("director.modalReasonLabel")}
               </label>
               <select
-                className="mt-2 w-full rounded-xl border border-[var(--line)] bg-[#fbfdfe] p-3 text-sm focus:border-rose-500 focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--sky-100)] p-3 text-sm focus:border-[var(--state-danger-500)] focus:outline-none"
                 id="delete-reason"
                 onChange={(e) => setDeleteReason(e.target.value)}
                 value={deleteReason}
@@ -706,7 +706,7 @@ export function DirectorDashboard({
 
             <div className="mt-6 flex justify-end gap-3">
               <button
-                className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold text-[var(--muted)] hover:bg-[#f2f4f7]"
+                className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold text-[var(--muted)] hover:bg-[var(--line-hover)]"
                 disabled={isDeleting}
                 onClick={() => setPostToDelete(null)}
                 type="button"
@@ -714,7 +714,7 @@ export function DirectorDashboard({
                 {t("common.cancel")}
               </button>
               <button
-                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--state-danger-600)] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[var(--state-danger-700)] disabled:opacity-60"
                 disabled={isDeleting}
                 onClick={handleDeletePost}
                 type="button"

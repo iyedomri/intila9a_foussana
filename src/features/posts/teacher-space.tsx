@@ -43,12 +43,12 @@ function postTypeBadge(type: string, t: Translate): { label: string; color: stri
     case "ANNOUNCEMENT":
       return {
         label: t("postTypes.ANNOUNCEMENT_LONG"),
-        color: "bg-amber-100 text-amber-900 border-amber-300",
+        color: "bg-[var(--state-warn-100)] text-[var(--state-warn-900)] border-[var(--state-warn-300)]",
       };
     case "EXAM":
       return {
         label: t("postTypes.EXAM_LONG"),
-        color: "bg-rose-100 text-rose-900 border-rose-300",
+        color: "bg-[var(--state-danger-100)] text-[var(--state-danger-900)] border-[var(--state-danger-300)]",
       };
     case "LESSON_NOTE":
       return {
@@ -59,7 +59,7 @@ function postTypeBadge(type: string, t: Translate): { label: string; color: stri
     default:
       return {
         label: t("postTypes.EXERCISE"),
-        color: "bg-emerald-100 text-emerald-900 border-emerald-300",
+        color: "bg-[var(--state-ok-100)] text-[var(--state-ok-900)] border-[var(--state-ok-300)]",
       };
   }
 }
@@ -137,10 +137,10 @@ export function TeacherSpace({
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-[#c2e2ec] bg-gradient-to-br from-[#ebf7fb] via-[#f5fbfe] to-white p-6 sm:p-8 shadow-[0_12px_32px_rgba(20,108,148,0.08)]">
+      <section className="relative overflow-hidden rounded-3xl border border-[var(--border-sky-500)] bg-gradient-to-br from-[var(--sky-250)] via-[var(--sky-100)] to-[var(--surface)] p-6 sm:p-8 shadow-[0_12px_32px_var(--shadow-brand)]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#a2cfdf] bg-white/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1a6482]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-sky-850)] bg-[var(--surface-soft)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--text-sky-650)]">
               <ShieldCheck aria-hidden="true" size={14} />
               {t("common.schoolName")}
             </div>
@@ -156,8 +156,8 @@ export function TeacherSpace({
             <button
               className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition ${
                 activeTab === "announcements"
-                  ? "bg-[var(--brand)] text-white shadow-md shadow-[var(--brand)]/20"
-                  : "border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[#f1f7fa]"
+                  ? "bg-[var(--brand)] text-[var(--on-brand)] shadow-md shadow-[var(--brand)]/20"
+                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--line-soft)]"
               }`}
               onClick={() => setActiveTab("announcements")}
               type="button"
@@ -171,8 +171,8 @@ export function TeacherSpace({
             <button
               className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition ${
                 activeTab === "publish"
-                  ? "bg-[var(--brand)] text-white shadow-md shadow-[var(--brand)]/20"
-                  : "border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[#f1f7fa]"
+                  ? "bg-[var(--brand)] text-[var(--on-brand)] shadow-md shadow-[var(--brand)]/20"
+                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--line-soft)]"
               }`}
               onClick={() => setActiveTab("publish")}
               type="button"
@@ -186,13 +186,13 @@ export function TeacherSpace({
 
       {/* Success Notification */}
       {successMessage ? (
-        <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-900 shadow-sm">
+        <div className="flex items-center justify-between rounded-2xl border border-[var(--state-ok-200)] bg-[var(--state-ok-050)] px-5 py-4 text-[var(--state-ok-900)] shadow-sm">
           <div className="flex items-center gap-3">
-            <CheckCircle2 aria-hidden="true" className="text-emerald-600" size={20} />
+            <CheckCircle2 aria-hidden="true" className="text-[var(--state-ok-600)]" size={20} />
             <p className="text-sm font-semibold">{successMessage}</p>
           </div>
           <button
-            className="text-xs font-bold text-emerald-700 underline hover:text-emerald-900"
+            className="text-xs font-bold text-[var(--state-ok-700)] underline hover:text-[var(--state-ok-900)]"
             onClick={() => setSuccessMessage(null)}
             type="button"
           >
@@ -207,7 +207,7 @@ export function TeacherSpace({
           {/* Header & Controls */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="grid size-10 place-items-center rounded-2xl bg-[#e3f4f9] text-[#146c94]">
+              <div className="grid size-10 place-items-center rounded-2xl bg-[var(--sky-500)] text-[var(--text-sky-450)]">
                 <Bell aria-hidden="true" size={20} />
               </div>
               <div>
@@ -221,7 +221,7 @@ export function TeacherSpace({
             </div>
 
             <button
-              className="inline-flex items-center gap-2 self-start rounded-xl border border-[var(--line)] bg-white px-3.5 py-2 text-xs font-bold text-[var(--ink)] shadow-sm transition hover:bg-[#f3f8fa]"
+              className="inline-flex items-center gap-2 self-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--ink)] shadow-sm transition hover:bg-[var(--sky-150)]"
               disabled={isLoading}
               onClick={() => fetchPosts()}
               type="button"
@@ -244,7 +244,7 @@ export function TeacherSpace({
                 size={16}
               />
               <input
-                className="w-full rounded-2xl border border-[var(--line)] bg-white py-2.5 ps-10 pe-4 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:outline-none"
+                className="w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-2.5 ps-10 pe-4 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:outline-none"
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t("teacher.searchPlaceholder")}
                 type="text"
@@ -255,7 +255,7 @@ export function TeacherSpace({
             <div>
               <select
                 aria-label={t("teacher.filterLabel")}
-                className="w-full rounded-2xl border border-[var(--line)] bg-white py-2.5 px-4 text-sm text-[var(--ink)] focus:border-[var(--brand)] focus:outline-none"
+                className="w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-2.5 px-4 text-sm text-[var(--ink)] focus:border-[var(--brand)] focus:outline-none"
                 onChange={(e) => setFilterType(e.target.value)}
                 value={filterType}
               >
@@ -269,8 +269,8 @@ export function TeacherSpace({
 
           {/* Announcements List */}
           {filteredPosts.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[#bcdce6] bg-[#f9fdfe] p-10 text-center">
-              <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-[#e6f4f8] text-[#1a6482]">
+            <div className="rounded-3xl border border-dashed border-[var(--border-sky-650)] bg-[var(--sky-050)] p-10 text-center">
+              <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--sky-450)] text-[var(--text-sky-650)]">
                 <Calendar aria-hidden="true" size={24} />
               </div>
               <h3 className="mt-4 text-base font-bold text-[var(--ink)]">
@@ -283,7 +283,7 @@ export function TeacherSpace({
               </p>
               {searchQuery || filterType !== "ALL" ? (
                 <button
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-3.5 py-2 text-xs font-bold text-[var(--brand)] hover:bg-[#f1f7fa]"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--brand)] hover:bg-[var(--line-soft)]"
                   onClick={() => {
                     setSearchQuery("");
                     setFilterType("ALL");
@@ -304,7 +304,7 @@ export function TeacherSpace({
 
                 return (
                   <article
-                    className="overflow-hidden rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_4px_20px_rgba(20,108,148,0.05)] transition hover:border-[#a8d3e2] sm:p-7"
+                    className="overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_4px_20px_var(--shadow-brand)] transition hover:border-[var(--border-sky-800)] sm:p-7"
                     key={post.id}
                   >
                     {/* Top Meta Header */}
@@ -316,7 +316,7 @@ export function TeacherSpace({
                           {badge.label}
                         </span>
 
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#c6dbef] bg-[#eef4fb] px-2.5 py-0.5 text-xs font-bold text-[#1d4c78]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-sky-450)] bg-[var(--navy-100)] px-2.5 py-0.5 text-xs font-bold text-[var(--navy-700)]">
                           {post.publicationType === "PDF" && post.hasFile
                             ? `📄 ${t("publicationMode.pdfBadge")}`
                             : `📝 ${t("publicationMode.publicationBadge")}`}
@@ -327,7 +327,7 @@ export function TeacherSpace({
                         </span>
 
                         {isDirectorPost ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#b2dbea] bg-[#eef8fb] px-2.5 py-0.5 text-xs font-extrabold text-[#115d80]">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-sky-750)] bg-[var(--sky-250)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--text-sky-900)]">
                             <ShieldCheck aria-hidden="true" size={13} />
                             {t("teacher.directorSignature")}
                           </span>
@@ -347,28 +347,28 @@ export function TeacherSpace({
                         </h3>
                       </div>
 
-                      <p className="mt-1 text-xs font-semibold text-[#186a8e]">
+                      <p className="mt-1 text-xs font-semibold text-[var(--text-sky-700)]">
                         {t("common.category")} : {post.subject} ·{" "}
                         {post.grade === 0 ? t("common.schoolWide") : t("common.gradeShort", { grade: post.grade })}
                       </p>
 
-                      <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[#2c4356]">
+                      <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[var(--text-sky-550)]">
                         {post.description}
                       </div>
 
                       {/* Downloadable PDF Attachment */}
                       {post.hasFile && post.fileName ? (
-                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bde0ec] bg-gradient-to-r from-[#f0f9fc] to-[#e8f6fa] p-4 text-xs">
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-sky-550)] bg-gradient-to-r from-[var(--sky-250)] to-[var(--sky-300)] p-4 text-xs">
                           <div className="flex items-center gap-3">
-                            <div className="grid size-9 place-items-center rounded-xl bg-white text-[#176281] shadow-sm">
+                            <div className="grid size-9 place-items-center rounded-xl bg-[var(--surface)] text-[var(--text-sky-800)] shadow-sm">
                               <FileText aria-hidden="true" size={18} />
                             </div>
                             <div>
-                              <p className="font-extrabold text-[#176281]">
+                              <p className="font-extrabold text-[var(--text-sky-800)]">
                                 {post.fileName}
                               </p>
                               {post.fileSize ? (
-                                <p className="text-[11px] text-[#5b879c]">
+                                <p className="text-[11px] text-[var(--muted)]">
                                   {t("teacher.attachmentOfficial", { size: formatFileSize(post.fileSize, locale) })}
                                 </p>
                               ) : null}
@@ -376,7 +376,7 @@ export function TeacherSpace({
                           </div>
 
                           <a
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand)] px-4 py-2 font-bold text-white shadow-sm transition hover:bg-[#12587a]"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand)] px-4 py-2 font-bold text-[var(--on-brand)] shadow-sm transition hover:bg-[var(--text-sky-850)]"
                             download={post.fileName}
                             href={`/api/v1/posts/${post.id}/file`}
                           >
@@ -389,7 +389,7 @@ export function TeacherSpace({
                       {/* Author Signature */}
                       <div className="mt-5 flex items-center justify-between border-t border-[var(--line)]/50 pt-3 text-xs text-[var(--muted)]">
                         <span className="flex items-center gap-1.5">
-                          <UserCheck aria-hidden="true" size={14} className="text-[#146c94]" />
+                          <UserCheck aria-hidden="true" size={14} className="text-[var(--text-sky-450)]" />
                           {t("common.signedBy")} <strong className="text-[var(--ink)]">{post.authorName}</strong>
                         </span>
                       </div>
@@ -405,9 +405,9 @@ export function TeacherSpace({
       {/* Tab 2: Publier un document / publication */}
       {activeTab === "publish" ? (
         <section className="space-y-6">
-          <div className="rounded-3xl border border-[var(--line)] bg-white p-6 sm:p-8 shadow-[0_8px_25px_rgba(20,108,148,0.06)]">
+          <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 shadow-[0_8px_25px_var(--shadow-brand)]">
             <div className="mb-6 border-b border-[var(--line)] pb-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#146c94]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-sky-450)]">
                 {t("teacher.publishEyebrow")}
               </p>
               <h2 className="mt-1 text-xl font-extrabold text-[var(--ink)]">

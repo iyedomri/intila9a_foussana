@@ -44,7 +44,7 @@ export function LogoutButton(): ReactNode {
 
   return (
     <button
-      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#c7d3df] bg-white px-4 text-sm font-bold text-[var(--ink)] transition hover:border-[#8ca2b5] disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border-card)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--border-ink-300)] disabled:cursor-not-allowed disabled:opacity-60"
       disabled={isLoggingOut}
       onClick={() => void logout()}
       type="button"

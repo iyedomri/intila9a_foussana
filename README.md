@@ -69,7 +69,7 @@ an additional safety net, not an authorization substitute.
 - File objects are never public; only authorized, scanned files can receive a
   short-lived download URL.
 
-## Publication modes and languages
+## Publication modes
 
 The publisher used by **both the Direction and the Teachers** offers an explicit
 choice between two publication modes:
@@ -92,13 +92,26 @@ role space. Arabic renders the whole document right-to-left
 between the two catalogs. The choice is stored in the `intila9a_locale` cookie
 (one year) through `POST /api/v1/locale`.
 
-## Local visual preview
+The interface language and the appearance are independent: Arabic and dark mode
+compose correctly (`<html dir="rtl" lang="ar-TN" data-theme="dark">`).
 
-A working local preview is available now. It is deliberately **not a production
-release**: it uses an in-memory demo identity store so that the login, secure
-cookie, logout, password-reset, CSRF, throttling, and role-specific dashboard
-flows can be reviewed without a database or email provider. Restarting the dev
-server resets all demo data. Production mode refuses to use this adapter.
+## Appearance
+
+The portal ships **light and dark** themes plus a **follow the system** option,
+selectable from the sun / Auto / moon switch next to the language switch on the
+first screen, the sign-in screens and every role space.
+
+- The choice is stored in the `intila9a_theme` cookie (one year) via
+  `POST /api/v1/theme`, so the server renders the right palette on the very
+  first request: no flash of the wrong theme while the page loads.
+- Without a cookie the stylesheet follows the operating system preference.
+- Every color in the interface is a semantic token (`--ink`, `--surface`,
+  `--text-*`, `--state-*` …) declared for both palettes in
+  [`src/app/globals.css`](src/app/globals.css). Components never hard-code a hex
+  value, so a new screen automatically works in both themes, and the dark
+  palette meets WCAG AA contrast for text.
+
+## Local development
 
 ```bash
 npm install
@@ -106,27 +119,26 @@ npm run dev
 # open http://localhost:3000
 ```
 
-Choose a space from the opening screen. The student and parent buttons open a
-**read-only local preview** with a generic, non-personal download so that this
-flow can be reviewed without authentication. Private class posts and their files
-are deliberately not exposed there: in the released system they remain scoped to
-the authenticated student or linked parent. The teacher and Director buttons use
-password-only **local preview** screens; each can prefill its own demo password.
-No email input is shown in that local preview flow. Production will retain
-individual accountable accounts rather than shared passwords.
+The dev server binds to port `3000` and uses Node.js 22.12+.
 
-You can also test logout and the password-reset flow. No demo account exists
-outside local development.
+In local development **only** — when `DATABASE_URL` is absent, or
+`NODE_ENV` is not `production` — authentication falls back to an in-memory
+identity store so the login, secure cookie, logout, password-reset, CSRF,
+throttling and role dashboards can be exercised without a database. That adapter
+is refused in production: there it requires PostgreSQL and real accounts.
 
-The preview uses Node.js 22.12+ and binds to port `3000`. Its public production
-replacement will use PostgreSQL 16+, Prisma, private object storage, a mail
-provider, and Docker Compose in the later delivery phases.
+Production uses PostgreSQL 16+ (Neon on Vercel), private object storage for the
+PDF files and a mail provider for password resets.
 
 ## Deployment on Vercel
 
 The portal is configured for seamless deployment to Vercel:
-- **Zero-database Showcase Mode:** Set `ENABLE_DEMO_MODE=true` in Vercel environment variables to run the interactive demo with all Director and Teacher features without requiring a database.
-- **Production Mode:** Supply `DATABASE_URL`, `APP_MODE=production`, and S3 credentials.
+- **Production Mode (the real portal):** supply `DATABASE_URL` (Neon injects it
+  automatically), `APP_MODE=production`, the session secret and the mail/S3
+  credentials. The interface language and appearance need no extra variables.
+- **Zero-database mode** (`ENABLE_DEMO_MODE=true`) keeps the in-memory identity
+  store available for temporary previews. Never enable it on the public
+  deployment: it bypasses the database-backed accounts.
 - See [`docs/DEPLOYMENT_VERCEL.md`](docs/DEPLOYMENT_VERCEL.md) for full step-by-step instructions.
 
 ## Validation commands
@@ -140,9 +152,9 @@ npm run build
 npm audit --audit-level=high
 ```
 
-`npm test` currently covers 41 unit tests, including locale resolution, message
-catalog parity, mode-aware post validation and the PostgreSQL persistence of
-both publication modes.
+`npm test` currently covers 51 unit tests, including locale resolution, message
+catalog parity, theme resolution and cookie policy, mode-aware post validation,
+the PostgreSQL persistence of both publication modes and the additive migration.
 
 `npm run prisma:validate` is also provided. In the Arena sandbox it cannot finish
 because Prisma fetches a schema-engine binary from `binaries.prisma.sh`, a host

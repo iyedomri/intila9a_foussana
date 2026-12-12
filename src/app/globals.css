@@ -1,6 +1,16 @@
 @import "tailwindcss";
 
+/*
+ * Palette tokens.
+ *
+ * Every literal color used by the interface resolves to a token below, so the
+ * same markup paints the light and the dark palette without any component
+ * knowing which one is active. Tokens are named after their light value, which
+ * keeps the mapping auditable: each one is used exactly where that hue was.
+ */
 :root {
+  color-scheme: light;
+
   --ink: #12243a;
   --muted: #62738a;
   --surface: #ffffff;
@@ -10,6 +20,388 @@
   --brand-strong: #0d5478;
   --accent: #e8a339;
   --danger: #b42318;
+  --on-brand: #ffffff;
+  --surface-soft: rgb(255 255 255 / 0.85);
+  --on-inverse: #f7fafc;
+  --on-inverse-muted: #b9cddd;
+  --on-inverse-icon: #8ed4e5;
+
+  /* Shadows are tuned per palette; the dark theme needs deeper, softer ones. */
+  --shadow-tint: rgba(31, 68, 100, 0.12);
+  --shadow-ink: rgba(18, 36, 58, 0.18);
+  --shadow-brand: rgba(20, 108, 148, 0.28);
+
+  /* Tinted surfaces and accents used by cards, badges and banners. */
+  --sky-050: #f9fdfe;
+  --sky-100: #fbfdfe;
+  --sky-150: #f7fbfd;
+  --sky-200: #f2f9fc;
+  --sky-250: #eef8fb;
+  --sky-300: #e8f5f8;
+  --sky-350: #e3f3f7;
+  --sky-400: #e5f5fa;
+  --sky-450: #e6f4f8;
+  --sky-500: #e3f4f9;
+  --gold-100: #fff7e7;
+  --gold-200: #fdf3e7;
+  --mint-100: #edf8ee;
+  --mint-200: #e9f7ef;
+  --navy-100: #eef4fb;
+  --navy-200: #e9eef8;
+  --alert-100: #fff0ee;
+
+  /* Borders, dividers and focus rings, from hairline to emphasis. */
+  --line-soft: #f1f7fa;
+  --line-hover: #f2f4f7;
+  --border-input: #bdcad8;
+  --border-card: #c7d3df;
+  --border-sky-100: #f0f8fa;
+  --border-sky-150: #eef7fa;
+  --border-sky-200: #f0f9fb;
+  --border-sky-250: #e7f1f6;
+  --border-sky-300: #d7e1ea;
+  --border-sky-350: #cde6ee;
+  --border-sky-400: #c9dcea;
+  --border-sky-450: #c6dbef;
+  --border-sky-500: #c2e2ec;
+  --border-sky-550: #bde0ec;
+  --border-sky-600: #bde5ef;
+  --border-sky-650: #bcdce6;
+  --border-sky-700: #b2dde7;
+  --border-sky-750: #b2dbea;
+  --border-sky-800: #a8d3e2;
+  --border-sky-850: #a2cfdf;
+  --border-sky-900: #9dc4d2;
+  --border-sky-950: #91cddb;
+  --border-ink-100: #c6d5e2;
+  --border-ink-200: #b8c7d8;
+  --border-ink-300: #8ca2b5;
+  --border-ink-400: #8190a3;
+  --border-hover-sky: #92c5d4;
+  --border-hover-mint: #91cfad;
+  --border-hover-gold: #e8bf70;
+  --border-hover-navy: #9fb4d8;
+  --border-hover-sky-strong: #80c8db;
+  --border-hover-sky-mid: #8dc6d5;
+
+  /* Text colors, strongest first. */
+  --text-sky-900: #115d80;
+  --text-sky-850: #12587a;
+  --text-sky-800: #176281;
+  --text-sky-750: #176e91;
+  --text-sky-700: #186a8e;
+  --text-sky-650: #1a6482;
+  --text-sky-600: #20556b;
+  --text-sky-550: #2c4356;
+  --text-sky-500: #39758a;
+  --text-sky-450: #146c94;
+  --text-slate-700: #2c4356;
+  --text-slate-600: #47758b;
+  --text-slate-550: #52677e;
+  --text-slate-500: #5b879c;
+  --text-slate-450: #6c8aa0;
+  --text-gold-700: #9a6713;
+  --text-gold-600: #b45309;
+  --text-mint-700: #236332;
+  --text-mint-600: #287255;
+  --text-navy-700: #1d4c78;
+  --text-navy-600: #314e79;
+  --text-accent-300: #8ed4e5;
+  --text-accent-200: #c6d5e2;
+
+  /* Status colors (badges, review banners, destructive actions). */
+  --state-warn-050: #fffbeb;
+  --state-warn-100: #fef3c7;
+  --state-warn-200: #fde68a;
+  --state-warn-300: #fcd34d;
+  --state-warn-700: #92400e;
+  --state-warn-800: #78350f;
+  --state-warn-900: #713f12;
+  --state-danger-050: #fff1f2;
+  --state-danger-100: #ffe4e6;
+  --state-danger-200: #fecdd3;
+  --state-danger-300: #fda4af;
+  --state-danger-600: #e11d48;
+  --state-danger-700: #be123c;
+  --state-danger-800: #9f1239;
+  --state-danger-900: #881337;
+  --state-ok-050: #ecfdf5;
+  --state-ok-100: #d1fae5;
+  --state-ok-200: #a7f3d0;
+  --state-ok-300: #6ee7b7;
+  --state-ok-600: #059669;
+  --state-ok-700: #047857;
+  --state-ok-800: #065f46;
+  --state-ok-900: #064e3b;
+  --state-muted-100: #f1f5f9;
+  --state-muted-200: #e2e8f0;
+  --state-muted-300: #cbd5e1;
+  --state-muted-500: #64748b;
+  --state-muted-600: #475569;
+  --state-muted-700: #334155;
+  --state-action-600: #e11d48;
+  --state-action-700: #be123c;
+}
+
+/* Deep palette: same tokens, dark equivalents. Applied by [data-theme]. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ink: #e7eef6;
+  --muted: #9fb1c4;
+  --surface: #16202b;
+  --canvas: #0d141c;
+  --line: #273546;
+  --brand: #62c5e6;
+  --brand-strong: #8ad9f2;
+  --accent: #e8bf70;
+  --danger: #ff9b8f;
+  --on-brand: #061822;
+  --surface-soft: rgb(22 32 43 / 0.88);
+  --on-inverse: #0d141c;
+  --on-inverse-muted: #3f5364;
+  --on-inverse-icon: #0f6383;
+  --shadow-tint: rgba(0, 0, 0, 0.5);
+  --shadow-ink: rgba(0, 0, 0, 0.55);
+  --shadow-brand: rgba(0, 0, 0, 0.45);
+
+  --sky-050: #111b23;
+  --sky-100: #121d26;
+  --sky-150: #131f28;
+  --sky-200: #142029;
+  --sky-250: #15222b;
+  --sky-300: #16242d;
+  --sky-350: #17252e;
+  --sky-400: #182730;
+  --sky-450: #182731;
+  --sky-500: #192831;
+  --gold-100: #2c2519;
+  --gold-200: #2b2318;
+  --mint-100: #16281c;
+  --mint-200: #152a1e;
+  --navy-100: #172232;
+  --navy-200: #182334;
+  --alert-100: #2f1b19;
+
+  --line-soft: #1b2733;
+  --line-hover: #1c2836;
+  --border-input: #38495c;
+  --border-card: #3a4b5e;
+  --border-sky-100: #1a2630;
+  --border-sky-150: #1b2732;
+  --border-sky-200: #1b2832;
+  --border-sky-250: #1d2b36;
+  --border-sky-300: #223240;
+  --border-sky-350: #243441;
+  --border-sky-400: #253644;
+  --border-sky-450: #263846;
+  --border-sky-500: #283b49;
+  --border-sky-550: #2a3d4b;
+  --border-sky-600: #2b3f4d;
+  --border-sky-650: #2b3e4b;
+  --border-sky-700: #2d414f;
+  --border-sky-750: #2e4250;
+  --border-sky-800: #304656;
+  --border-sky-850: #314755;
+  --border-sky-900: #33495a;
+  --border-sky-950: #354c5b;
+  --border-ink-100: #33465a;
+  --border-ink-200: #334656;
+  --border-ink-300: #465c71;
+  --border-ink-400: #4a5f75;
+  --border-hover-sky: #3e5a6b;
+  --border-hover-mint: #3d6a55;
+  --border-hover-gold: #6b5a36;
+  --border-hover-navy: #3c4d68;
+  --border-hover-sky-strong: #3d6070;
+  --border-hover-sky-mid: #3e5f6e;
+
+  --text-sky-900: #93d4ee;
+  --text-sky-850: #95d2ec;
+  --text-sky-800: #8fd0e9;
+  --text-sky-750: #8dd0e9;
+  --text-sky-700: #8bcfe8;
+  --text-sky-650: #89cde7;
+  --text-sky-600: #8cc8df;
+  --text-sky-550: #a9c2d6;
+  --text-sky-500: #94c2d6;
+  --text-sky-450: #84c7e3;
+  --text-slate-700: #a9bfd2;
+  --text-slate-600: #9bb6c9;
+  --text-slate-550: #97aec2;
+  --text-slate-500: #9bb4c6;
+  --text-slate-450: #9cb2c4;
+  --text-gold-700: #f0c986;
+  --text-gold-600: #efb887;
+  --text-mint-700: #9fdcae;
+  --text-mint-600: #97d9bc;
+  --text-navy-700: #94bce6;
+  --text-navy-600: #9db4dc;
+  --text-accent-300: #7fd7ea;
+  --text-accent-200: #b9cddd;
+
+  --state-warn-050: #2a2315;
+  --state-warn-100: #3a2f16;
+  --state-warn-200: #57431a;
+  --state-warn-300: #7a5f24;
+  --state-warn-700: #fcd34d;
+  --state-warn-800: #fde68a;
+  --state-warn-900: #fef3c7;
+  --state-danger-050: #2d161a;
+  --state-danger-100: #3c1a20;
+  --state-danger-200: #5a2129;
+  --state-danger-300: #7d2b38;
+  --state-danger-600: #fb7185;
+  --state-danger-700: #fda4af;
+  --state-danger-800: #fecdd3;
+  --state-danger-900: #ffe4e6;
+  --state-ok-050: #0e2620;
+  --state-ok-100: #12342a;
+  --state-ok-200: #17493a;
+  --state-ok-300: #1f6350;
+  --state-ok-600: #34d399;
+  --state-ok-700: #6ee7b7;
+  --state-ok-800: #a7f3d0;
+  --state-ok-900: #d1fae5;
+  --state-muted-100: #1c2733;
+  --state-muted-200: #253343;
+  --state-muted-300: #33465a;
+  --state-muted-500: #94a3b8;
+  --state-muted-600: #a9b6c6;
+  --state-muted-700: #cbd5e1;
+  --state-action-600: #fb7185;
+  --state-action-700: #fda4af;
+}
+
+/*
+ * When the visitor has not chosen yet (no attribute), follow the operating
+ * system. A visitor who explicitly picked light keeps light on a dark OS.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --ink: #e7eef6;
+    --muted: #9fb1c4;
+    --surface: #16202b;
+    --canvas: #0d141c;
+    --line: #273546;
+    --brand: #62c5e6;
+    --brand-strong: #8ad9f2;
+    --accent: #e8bf70;
+    --danger: #ff9b8f;
+      --on-brand: #061822;
+      --surface-soft: rgb(22 32 43 / 0.88);
+      --shadow-tint: rgba(0, 0, 0, 0.5);
+      --shadow-ink: rgba(0, 0, 0, 0.55);
+      --shadow-brand: rgba(0, 0, 0, 0.45);
+
+    --sky-050: #111b23;
+    --sky-100: #121d26;
+    --sky-150: #131f28;
+    --sky-200: #142029;
+    --sky-250: #15222b;
+    --sky-300: #16242d;
+    --sky-350: #17252e;
+    --sky-400: #182730;
+    --sky-450: #182731;
+    --sky-500: #192831;
+    --gold-100: #2c2519;
+    --gold-200: #2b2318;
+    --mint-100: #16281c;
+    --mint-200: #152a1e;
+    --navy-100: #172232;
+    --navy-200: #182334;
+    --alert-100: #2f1b19;
+
+    --line-soft: #1b2733;
+    --line-hover: #1c2836;
+    --border-input: #38495c;
+    --border-card: #3a4b5e;
+    --border-sky-100: #1a2630;
+    --border-sky-150: #1b2732;
+    --border-sky-200: #1b2832;
+    --border-sky-250: #1d2b36;
+    --border-sky-300: #223240;
+    --border-sky-350: #243441;
+    --border-sky-400: #253644;
+    --border-sky-450: #263846;
+    --border-sky-500: #283b49;
+    --border-sky-550: #2a3d4b;
+    --border-sky-600: #2b3f4d;
+    --border-sky-650: #2b3e4b;
+    --border-sky-700: #2d414f;
+    --border-sky-750: #2e4250;
+    --border-sky-800: #304656;
+    --border-sky-850: #314755;
+    --border-sky-900: #33495a;
+    --border-sky-950: #354c5b;
+    --border-ink-100: #33465a;
+    --border-ink-200: #334656;
+    --border-ink-300: #465c71;
+    --border-ink-400: #4a5f75;
+    --border-hover-sky: #3e5a6b;
+    --border-hover-mint: #3d6a55;
+    --border-hover-gold: #6b5a36;
+    --border-hover-navy: #3c4d68;
+    --border-hover-sky-strong: #3d6070;
+    --border-hover-sky-mid: #3e5f6e;
+
+    --text-sky-900: #93d4ee;
+    --text-sky-850: #95d2ec;
+    --text-sky-800: #8fd0e9;
+    --text-sky-750: #8dd0e9;
+    --text-sky-700: #8bcfe8;
+    --text-sky-650: #89cde7;
+    --text-sky-600: #8cc8df;
+    --text-sky-550: #a9c2d6;
+    --text-sky-500: #94c2d6;
+    --text-sky-450: #84c7e3;
+    --text-slate-700: #a9bfd2;
+    --text-slate-600: #9bb6c9;
+    --text-slate-550: #97aec2;
+    --text-slate-500: #9bb4c6;
+    --text-slate-450: #9cb2c4;
+    --text-gold-700: #f0c986;
+    --text-gold-600: #efb887;
+    --text-mint-700: #9fdcae;
+    --text-mint-600: #97d9bc;
+    --text-navy-700: #94bce6;
+    --text-navy-600: #9db4dc;
+    --text-accent-300: #7fd7ea;
+    --text-accent-200: #b9cddd;
+    --state-warn-050: #2a2315;
+    --state-warn-100: #3a2f16;
+    --state-warn-200: #57431a;
+    --state-warn-300: #7a5f24;
+    --state-warn-700: #fcd34d;
+    --state-warn-800: #fde68a;
+    --state-warn-900: #fef3c7;
+    --state-danger-050: #2d161a;
+    --state-danger-100: #3c1a20;
+    --state-danger-200: #5a2129;
+    --state-danger-300: #7d2b38;
+    --state-danger-600: #fb7185;
+    --state-danger-700: #fda4af;
+    --state-danger-800: #fecdd3;
+    --state-danger-900: #ffe4e6;
+    --state-ok-050: #0e2620;
+    --state-ok-100: #12342a;
+    --state-ok-200: #17493a;
+    --state-ok-300: #1f6350;
+    --state-ok-600: #34d399;
+    --state-ok-700: #6ee7b7;
+    --state-ok-800: #a7f3d0;
+    --state-ok-900: #d1fae5;
+    --state-muted-100: #1c2733;
+    --state-muted-200: #253343;
+    --state-muted-300: #33465a;
+    --state-muted-500: #94a3b8;
+    --state-muted-600: #a9b6c6;
+    --state-muted-700: #cbd5e1;
+    --state-action-600: #fb7185;
+    --state-action-700: #fda4af;
+  }
 }
 
 * {
@@ -25,11 +417,27 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(circle at 12% 10%, rgba(204, 234, 243, 0.85), transparent 24rem),
-    radial-gradient(circle at 90% 87%, rgba(255, 230, 178, 0.62), transparent 25rem),
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 24rem),
+    radial-gradient(circle at 90% 87%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 25rem),
     var(--canvas);
   color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Cards and form fields are painted with `--surface` instead of pure white so
+ * the dark palette never leaves a white slab behind.
+ */
+body :is(.bg-white) {
+  background-color: var(--surface);
+}
+
+body :is(.bg-white\/70, .bg-white\/80, .bg-white\/90) {
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+body :is(.to-white) {
+  --tw-gradient-to: var(--surface) var(--tw-gradient-to-position);
 }
 
 button,
@@ -80,9 +488,9 @@ html[dir="rtl"] input[type="file"] {
 .field {
   width: 100%;
   min-height: 3rem;
-  border: 1px solid #bdcad8;
+  border: 1px solid var(--border-input);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--surface);
   padding-inline: 1rem;
   color: var(--ink);
   font-weight: 400;
@@ -92,7 +500,7 @@ html[dir="rtl"] input[type="file"] {
 
 .field:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 4px #bde5ef;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 28%, transparent);
 }
 
 button:focus-visible,
@@ -100,11 +508,23 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #f0ad4e;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
 ::selection {
-  background: #b8e2ef;
-  color: #102a43;
+  background: color-mix(in srgb, var(--brand) 30%, transparent);
+  color: var(--ink);
+}
+
+/* Respect users who ask the operating system to reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

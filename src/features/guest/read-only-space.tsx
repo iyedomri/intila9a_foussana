@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { createTranslator } from "@/lib/i18n/messages";
 import { formatFileSize } from "@/lib/i18n/format";
 import { getRequestLocale } from "@/lib/i18n/server";
@@ -69,11 +70,14 @@ export async function ReadOnlyGradePicker({ audience }: Readonly<{ audience: Rea
           <ArrowLeft aria-hidden="true" className="rtl:rotate-180" size={18} />
           {t("common.backToSpaces")}
         </Link>
-        <LanguageSwitcher />
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <ThemeSwitcher />
+        </div>
       </div>
 
-      <section className="mt-8 rounded-[2rem] border border-[#cde6ee] bg-gradient-to-br from-[#edf9fc] to-white p-6 shadow-[0_18px_45px_rgba(31,68,100,0.08)] sm:p-10">
-        <p className="text-sm font-bold uppercase tracking-[0.15em] text-[#39758a]">{audienceLabel}</p>
+      <section className="mt-8 rounded-[2rem] border border-[var(--border-sky-350)] bg-gradient-to-br from-[var(--sky-250)] to-[var(--surface)] p-6 shadow-[0_18px_45px_var(--shadow-tint)] sm:p-10">
+        <p className="text-sm font-bold uppercase tracking-[0.15em] text-[var(--text-sky-500)]">{audienceLabel}</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.035em] text-[var(--ink)]">{t("studentParent.chooseLevel")}</h1>
         <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--muted)]">
           {t("studentParent.chooseLevelDescription")}
@@ -83,12 +87,12 @@ export async function ReadOnlyGradePicker({ audience }: Readonly<{ audience: Rea
       <section aria-label={t("studentParent.chooseLevel")} className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {grades.map((grade) => (
           <Link
-            className="group flex min-h-36 items-center justify-between rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_10px_30px_rgba(31,68,100,0.06)] transition hover:-translate-y-0.5 hover:border-[#8dc6d5] hover:shadow-[0_16px_36px_rgba(31,68,100,0.12)]"
+            className="group flex min-h-36 items-center justify-between rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_10px_30px_var(--shadow-tint)] transition hover:-translate-y-0.5 hover:border-[var(--border-hover-sky-mid)] hover:shadow-[0_16px_36px_var(--shadow-tint)]"
             href={`/${prefix}/grade/${grade}`}
             key={grade}
           >
             <span>
-              <span className="grid size-11 place-items-center rounded-2xl bg-[#e8f5f8] text-lg font-extrabold text-[var(--brand)]">{grade}</span>
+              <span className="grid size-11 place-items-center rounded-2xl bg-[var(--sky-300)] text-lg font-extrabold text-[var(--brand)]">{grade}</span>
               <span className="mt-3 block text-lg font-extrabold text-[var(--ink)]">{t("common.gradePickerTitle", { grade })}</span>
               <span className="mt-1 block text-sm text-[var(--muted)]">{t("common.gradePickerSubtitle")}</span>
             </span>
@@ -142,21 +146,24 @@ export async function ReadOnlyGradeFeed({
           <ArrowLeft aria-hidden="true" className="rtl:rotate-180" size={18} />
           {t("studentParent.backToLevels")}
         </Link>
-        <LanguageSwitcher />
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <ThemeSwitcher />
+        </div>
       </div>
 
-      <section className="mt-8 flex flex-col gap-5 rounded-[2rem] border border-[#cde6ee] bg-gradient-to-br from-[#edf9fc] to-white p-6 shadow-[0_18px_45px_rgba(31,68,100,0.08)] sm:flex-row sm:items-start sm:justify-between sm:p-10">
+      <section className="mt-8 flex flex-col gap-5 rounded-[2rem] border border-[var(--border-sky-350)] bg-gradient-to-br from-[var(--sky-250)] to-[var(--surface)] p-6 shadow-[0_18px_45px_var(--shadow-tint)] sm:flex-row sm:items-start sm:justify-between sm:p-10">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.15em] text-[#39758a]">{audienceLabel} · {t("common.gradePickerTitle", { grade })}</p>
+          <p className="text-sm font-bold uppercase tracking-[0.15em] text-[var(--text-sky-500)]">{audienceLabel} · {t("common.gradePickerTitle", { grade })}</p>
           <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.035em] text-[var(--ink)]">{t("studentParent.feedTitle")}</h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--muted)]">{t("studentParent.feedDescription")}</p>
         </div>
-        <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[var(--brand)] shadow-sm"><NotebookTabs aria-hidden="true" size={26} /></div>
+        <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[var(--surface)] text-[var(--brand)] shadow-sm"><NotebookTabs aria-hidden="true" size={26} /></div>
       </section>
 
       <div className="mt-8 grid gap-4">
         {posts.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#bdcad8] bg-white p-12 text-center shadow-sm">
+          <div className="rounded-3xl border border-dashed border-[var(--border-input)] bg-[var(--surface)] p-12 text-center shadow-sm">
             <NotebookTabs aria-hidden="true" className="mx-auto text-[var(--muted)]" size={40} />
             <h2 className="mt-4 text-lg font-bold text-[var(--ink)]">{t("studentParent.emptyTitle")}</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
@@ -167,21 +174,21 @@ export async function ReadOnlyGradeFeed({
           posts.map((post, index) => {
             const isPdf = post.publicationType === "PDF";
             return (
-              <article className="rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_10px_30px_rgba(31,68,100,0.06)] sm:p-7" key={`${post.title}-${index}`}>
+              <article className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_10px_30px_var(--shadow-tint)] sm:p-7" key={`${post.title}-${index}`}>
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex gap-4">
-                    <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e8f5f8] text-[var(--brand)]">
+                    <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--sky-300)] text-[var(--brand)]">
                       {isPdf ? <FileText aria-hidden="true" size={22} /> : <Megaphone aria-hidden="true" size={22} />}
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         {post.isSchoolWide ? (
-                          <span className="rounded-full bg-[#fdf3e7] px-3 py-1 text-xs font-bold text-[#b45309]">
+                          <span className="rounded-full bg-[var(--gold-200)] px-3 py-1 text-xs font-bold text-[var(--text-gold-600)]">
                             {t("common.schoolWide")}
                           </span>
                         ) : null}
-                        <span className="rounded-full bg-[#e8f5f8] px-3 py-1 text-xs font-bold text-[#176e91]">{postTypeLabel(post.type, t)}</span>
-                        <span className="rounded-full border border-[#c9dcea] bg-[#eef4fb] px-3 py-1 text-xs font-bold text-[#1d4c78]">
+                        <span className="rounded-full bg-[var(--sky-300)] px-3 py-1 text-xs font-bold text-[var(--text-sky-750)]">{postTypeLabel(post.type, t)}</span>
+                        <span className="rounded-full border border-[var(--border-sky-400)] bg-[var(--navy-100)] px-3 py-1 text-xs font-bold text-[var(--navy-700)]">
                           {isPdf ? `📄 ${t("publicationMode.pdfBadge")}` : `📝 ${t("publicationMode.publicationBadge")}`}
                         </span>
                         <span className="text-sm font-semibold text-[var(--muted)]">{post.subject}</span>
@@ -189,10 +196,10 @@ export async function ReadOnlyGradeFeed({
                       <h2 className="mt-3 text-lg font-extrabold text-[var(--ink)]">{post.title}</h2>
                       {post.description ? <p className="mt-2 whitespace-pre-line text-sm leading-6 text-[var(--muted)]">{post.description}</p> : null}
                       {post.file ? (
-                        <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#b2dde7] bg-[#f0f8fa] px-3 py-1.5 text-xs font-semibold text-[#176281]">
+                        <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[var(--border-sky-700)] bg-[var(--border-sky-100)] px-3 py-1.5 text-xs font-semibold text-[var(--text-sky-800)]">
                           <FileText aria-hidden="true" size={15} />
                           <span className="font-bold">{post.file.fileName}</span>
-                          <span className="text-[#5b879c]">({formatFileSize(post.file.size, locale)})</span>
+                          <span className="text-[var(--text-slate-600)]">({formatFileSize(post.file.size, locale)})</span>
                         </div>
                       ) : null}
                       {post.authorName ? (
@@ -202,7 +209,7 @@ export async function ReadOnlyGradeFeed({
                   </div>
                   {post.file ? (
                     <a
-                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-strong)]"
+                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-4 text-sm font-bold text-[var(--on-brand)] shadow-sm transition hover:bg-[var(--brand-strong)]"
                       download={post.file.fileName}
                       href={post.file.downloadUrl}
                     >
@@ -217,8 +224,8 @@ export async function ReadOnlyGradeFeed({
         )}
       </div>
 
-      <aside className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white">
-        <div className="flex gap-4"><LockKeyhole aria-hidden="true" className="mt-0.5 shrink-0 text-[#8ed4e5]" size={23} /><div><h2 className="text-lg font-bold">{t("studentParent.readOnlyTitle")}</h2><p className="mt-2 text-sm leading-6 text-[#c6d5e2]">{t("studentParent.readOnlyDescription")}</p></div></div>
+      <aside className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-[var(--on-inverse)]">
+        <div className="flex gap-4"><LockKeyhole aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--on-inverse-icon)]" size={23} /><div><h2 className="text-lg font-bold">{t("studentParent.readOnlyTitle")}</h2><p className="mt-2 text-sm leading-6 text-[var(--on-inverse-muted)]">{t("studentParent.readOnlyDescription")}</p></div></div>
       </aside>
     </main>
   );

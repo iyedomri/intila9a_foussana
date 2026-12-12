@@ -2,6 +2,7 @@ import { BookOpenCheck, Globe2, HeartHandshake, LockKeyhole } from "lucide-react
 import type { ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { createTranslator } from "@/lib/i18n/messages";
 import { getRequestLocale } from "@/lib/i18n/server";
@@ -19,15 +20,18 @@ export default async function LoginPage(): Promise<ReactNode> {
       <section className="order-2 lg:order-1">
         <div className="mb-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="grid size-12 place-items-center rounded-2xl bg-[var(--brand)] text-white shadow-[0_10px_24px_rgba(20,108,148,0.28)]">
+            <div className="grid size-12 place-items-center rounded-2xl bg-[var(--brand)] text-[var(--on-brand)] shadow-[0_10px_24px_var(--shadow-brand)]">
               <BookOpenCheck aria-hidden="true" size={25} strokeWidth={2.4} />
             </div>
             <span className="text-lg font-extrabold tracking-tight text-[var(--ink)]">{t("common.brand")}</span>
           </div>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeSwitcher />
+          </div>
         </div>
 
-        <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#47758b]">{t("login.heroEyebrow")}</p>
+        <p className="text-sm font-bold uppercase tracking-[0.16em] text-[var(--text-slate-600)]">{t("login.heroEyebrow")}</p>
         <h1 className="mt-4 max-w-xl text-4xl font-extrabold tracking-[-0.04em] text-[var(--ink)] sm:text-5xl">
           {t("login.heroTitle")}
           <span className="text-[var(--brand)]"> {t("login.heroTitleAccent")}</span>
@@ -56,7 +60,7 @@ function InfoItem({
   text,
 }: Readonly<{ icon: ReactNode; label: string; text: string }>): ReactNode {
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-4">
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] p-4">
       <div className="text-[var(--brand)]">{icon}</div>
       <dt className="mt-3 text-sm font-bold text-[var(--ink)]">{label}</dt>
       <dd className="mt-1 text-sm leading-5 text-[var(--muted)]">{text}</dd>

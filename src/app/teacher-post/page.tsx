@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import {
   TeacherSpace,
@@ -69,7 +70,7 @@ export default async function TeacherPostPage({
     <main className="mx-auto min-h-screen max-w-4xl px-5 py-8 sm:px-8 lg:py-12">
       <header className="mb-8 flex flex-col gap-4 border-b border-[var(--line)] pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#47758b]">
+          <p className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--text-slate-600)]">
             {roleTitle}
           </p>
           <p className="mt-1 text-sm text-[var(--muted)]">
@@ -78,16 +79,17 @@ export default async function TeacherPostPage({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <LanguageSwitcher />
+          <ThemeSwitcher />
           {session.principal.role === "DIRECTOR" ? (
             <Link
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#c7d3df] bg-white px-4 text-sm font-bold text-[var(--ink)] transition hover:border-[#8ca2b5]"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border-card)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--border-ink-300)]"
               href={urlToken ? `/dashboard?auth=${encodeURIComponent(urlToken)}` : "/dashboard"}
             >
               {t("teacher.dashboard")}
             </Link>
           ) : null}
           <Link
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#c7d3df] bg-white px-4 text-sm font-bold text-[var(--ink)] transition hover:border-[#8ca2b5]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border-card)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] transition hover:border-[var(--border-ink-300)]"
             href="/"
           >
             <LogOut aria-hidden="true" size={17} />

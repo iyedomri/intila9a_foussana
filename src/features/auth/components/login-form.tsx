@@ -76,7 +76,7 @@ export function LoginForm(): ReactNode {
       const token = body.data?.token;
       if (token && typeof window !== "undefined") {
         try {
-          sessionStorage.setItem("intila9a_demo_session", token);
+          sessionStorage.setItem("intila9a_session_token", token);
         } catch {
           // Ignore storage restrictions
         }
@@ -96,11 +96,11 @@ export function LoginForm(): ReactNode {
   return (
     <div className="mx-auto w-full max-w-lg">
       <form
-        className="rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_20px_60px_rgba(31,68,100,0.12)] sm:p-8"
+        className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_20px_60px_var(--shadow-tint)] sm:p-8"
         onSubmit={handleSubmit}
       >
         <div className="mb-7 flex items-start gap-3">
-          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e3f3f7] text-[var(--brand)]">
+          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--sky-350)] text-[var(--brand)]">
             <ShieldCheck aria-hidden="true" size={24} strokeWidth={2.2} />
           </div>
           <div>
@@ -116,7 +116,7 @@ export function LoginForm(): ReactNode {
             {t("login.emailLabel")}
             <input
               autoComplete="email"
-              className="min-h-12 rounded-xl border border-[#bdcad8] bg-white px-4 text-base font-normal outline-none transition placeholder:text-[#8190a3] focus:border-[var(--brand)] focus:ring-4 focus:ring-[#bde5ef]"
+              className="min-h-12 rounded-xl border border-[var(--border-input)] bg-[var(--surface)] px-4 text-base font-normal outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:ring-4 focus:ring-[var(--border-sky-600)]"
               id="email"
               onChange={(event) => setEmail(event.target.value)}
               placeholder={t("login.emailPlaceholder")}
@@ -131,7 +131,7 @@ export function LoginForm(): ReactNode {
             <span className="relative">
               <input
                 autoComplete="current-password"
-                className="min-h-12 w-full rounded-xl border border-[#bdcad8] bg-white px-4 pe-12 text-base font-normal outline-none transition placeholder:text-[#8190a3] focus:border-[var(--brand)] focus:ring-4 focus:ring-[#bde5ef]"
+                className="min-h-12 w-full rounded-xl border border-[var(--border-input)] bg-[var(--surface)] px-4 pe-12 text-base font-normal outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:ring-4 focus:ring-[var(--border-sky-600)]"
                 id="password"
                 onChange={(event) => setPassword(event.target.value)}
                 required
@@ -151,13 +151,13 @@ export function LoginForm(): ReactNode {
         </div>
 
         {error ? (
-          <p aria-live="polite" className="mt-5 rounded-xl bg-[#fff0ee] px-4 py-3 text-sm font-medium text-[var(--danger)]" role="alert">
+          <p aria-live="polite" className="mt-5 rounded-xl bg-[var(--alert-100)] px-4 py-3 text-sm font-medium text-[var(--danger)]" role="alert">
             {error}
           </p>
         ) : null}
 
         <button
-          className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 text-sm font-bold text-[var(--on-brand)] shadow-sm transition hover:bg-[var(--brand-strong)] disabled:cursor-not-allowed disabled:opacity-60"
           disabled={isSubmitting}
           type="submit"
         >
