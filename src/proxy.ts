@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isRequestSameOrigin } from "@/lib/request-origin";
+import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 
 const API_PREFIX = "/api/";
 
@@ -51,6 +52,29 @@ function isAllowedApiOrigin(request: NextRequest): boolean {
   return !request.headers.get("origin") || isRequestSameOrigin(request);
 }
 
+/**
+ * Normalizes the locale cookie so a tampered or stale value never reaches the
+ * server renderer: only the supported short tags "fr" and "ar" are accepted.
+ * This is a display preference, not an authorization decision.
+ */
+function normalizeLocaleCookie(request: NextRequest, response: NextResponse): void {
+  const raw = request.cookies.get(LOCALE_COOKIE)?.value;
+
+  if (raw === undefined) {
+    return;
+  }
+
+  const normalized = resolveLocale(raw);
+
+  if (raw !== normalized) {
+    response.cookies.set(LOCALE_COOKIE, normalized, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+  }
+}
+
 export function proxy(request: NextRequest): NextResponse {
   if (request.nextUrl.pathname.startsWith(API_PREFIX) && !isAllowedApiOrigin(request)) {
     const response = NextResponse.json(
@@ -63,6 +87,7 @@ export function proxy(request: NextRequest): NextResponse {
 
   const response = NextResponse.next();
   secureHeaders(response);
+  normalizeLocaleCookie(request, response);
   return response;
 }
 

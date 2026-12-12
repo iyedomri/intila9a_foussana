@@ -3,6 +3,10 @@ import type { ReactNode } from "react";
 
 import "./globals.css";
 
+import { I18nProvider } from "@/lib/i18n/client";
+import { directionFor, htmlLangFor } from "@/lib/i18n/config";
+import { getRequestLocale } from "@/lib/i18n/server";
+
 export const metadata: Metadata = {
   title: {
     default: "Intila9a Foussana",
@@ -48,18 +52,25 @@ const perfMeasurePatch = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{ children: ReactNode }>): ReactNode {
+}: Readonly<{ children: ReactNode }>): Promise<ReactNode> {
+  // The language cookie is read on every request so server-rendered text, the
+  // document language and the text direction always agree. Rendering is dynamic
+  // because of that cookie; the app is a private portal, so this is intended.
+  const locale = await getRequestLocale();
+
   return (
-    <html lang="fr">
+    <html dir={directionFor(locale)} lang={htmlLangFor(locale)}>
       <head>
         <script
           dangerouslySetInnerHTML={{ __html: perfMeasurePatch }}
           suppressHydrationWarning
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <I18nProvider locale={locale}>{children}</I18nProvider>
+      </body>
     </html>
   );
 }

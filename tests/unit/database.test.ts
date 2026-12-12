@@ -19,6 +19,7 @@ import {
   dbListPostsByGrade,
   dbListTeacherPosts,
 } from "../../src/server/db/posts";
+import { ensureDatabaseSchema } from "../../src/server/db/init";
 import { seedDatabase } from "../../src/server/db/seed";
 import { dbGetUserByEmail, dbVerifyUserPassword } from "../../src/server/db/users";
 
@@ -40,6 +41,9 @@ describe("PostgreSQL Database Layer", () => {
     const schemaPath = join(process.cwd(), "src/server/db/schema.sql");
     const ddl = readFileSync(schemaPath, "utf8");
     await poolInstance.query(ddl);
+
+    // Run the same idempotent initialization the application performs
+    await ensureDatabaseSchema(poolInstance);
 
     // Seed database
     await seedDatabase(poolInstance);
@@ -147,6 +151,8 @@ describe("PostgreSQL Database Layer", () => {
 
       expect(createdPost.id).toBeDefined();
       expect(createdPost.file?.fileName).toBe("convocation_conseil.pdf");
+      // A post created with a file but no explicit mode is a PDF document
+      expect(createdPost.publicationType).toBe("PDF");
 
       // Verify listTeacherPosts includes this post
       const teacherFeed = await dbListTeacherPosts();
@@ -163,6 +169,7 @@ describe("PostgreSQL Database Layer", () => {
       const fetched = await dbGetPostById(createdPost.id);
       expect(fetched?.title).toBe("Réunion de coordination du 2e trimestre");
       expect(fetched?.file?.fileName).toBe("convocation_conseil.pdf");
+      expect(fetched?.publicationType).toBe("PDF");
 
       // Delete/moderate post
       const deleted = await dbDeletePost(createdPost.id, "Information archivée");
@@ -182,6 +189,78 @@ describe("PostgreSQL Database Layer", () => {
 
       const allWithDeleted = await dbListAllPosts(true);
       expect(allWithDeleted.some((p) => p.id === createdPost.id)).toBe(true);
+    } finally {
+      globalThis.__intila9aPgPool = originalPool;
+    }
+  });
+
+  it("persists plain publications without a file and keeps the mode in the database", async () => {
+    const pool = await createTestDb();
+    const originalPool = globalThis.__intila9aPgPool;
+    globalThis.__intila9aPgPool = pool;
+
+    try {
+      const director = await dbGetUserByEmail("director@demo.intila9a.local");
+      expect(director).not.toBeNull();
+      const authorId = director ? director.id : "";
+
+      const plainPost = await dbCreatePost({
+        authorId,
+        authorName: "Fethi Omri (Direction)",
+        authorRole: "DIRECTOR",
+        subject: "Vie scolaire",
+        grade: 3,
+        type: "ANNOUNCEMENT",
+        audience: "STUDENTS",
+        title: "منشور مباشر بدون ملف",
+        description: "مراجعة الحروف قبل الأسبوع القادم.",
+        publicationType: "PUBLICATION",
+      });
+
+      const stored = await pool.query<{ publication_type: string }>(
+        "SELECT publication_type FROM posts WHERE id = $1;",
+        [plainPost.id],
+      );
+      expect(stored.rows[0]?.publication_type).toBe("PUBLICATION");
+
+      const files = await pool.query("SELECT id FROM post_files WHERE post_id = $1;", [
+        plainPost.id,
+      ]);
+      expect(files.rows.length).toBe(0);
+
+      const fetched = await dbGetPostById(plainPost.id);
+      expect(fetched?.publicationType).toBe("PUBLICATION");
+      expect(fetched?.file).toBeUndefined();
+
+      const studentFeed = await dbListPostsByGrade(3, "STUDENTS");
+      expect(studentFeed.some((p) => p.id === plainPost.id)).toBe(true);
+
+      const pdfPost = await dbCreatePost({
+        authorId,
+        authorName: "Fethi Omri (Direction)",
+        authorRole: "DIRECTOR",
+        subject: "Vie scolaire",
+        grade: 3,
+        type: "EXERCISE",
+        audience: "STUDENTS",
+        title: "وثيقة PDF مباشرة",
+        description: "حمّل الوثيقة المرفقة.",
+        publicationType: "PDF",
+        file: {
+          id: "temp-file-2",
+          fileName: "exercice.pdf",
+          mimeType: "application/pdf",
+          size: 1024,
+          dataBase64: "JVBERi0xLjQK",
+        },
+      });
+
+      const storedPdf = await pool.query<{ publication_type: string }>(
+        "SELECT publication_type FROM posts WHERE id = $1;",
+        [pdfPost.id],
+      );
+      expect(storedPdf.rows[0]?.publication_type).toBe("PDF");
+      expect(pdfPost.publicationType).toBe("PDF");
     } finally {
       globalThis.__intila9aPgPool = originalPool;
     }

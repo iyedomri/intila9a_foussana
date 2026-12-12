@@ -17,6 +17,9 @@ import type { ReactNode } from "react";
 import { useCallback, useMemo, useState } from "react";
 
 import { TeacherPostForm } from "@/features/posts/teacher-post-form";
+import { useI18n } from "@/lib/i18n/client";
+import { formatDateTime, formatFileSize } from "@/lib/i18n/format";
+import type { Translate } from "@/lib/i18n/client";
 
 export interface SerializedTeacherPost {
   readonly id: string;
@@ -28,55 +31,34 @@ export interface SerializedTeacherPost {
   readonly description: string;
   readonly type: string;
   readonly audience?: string;
+  readonly publicationType?: "PDF" | "PUBLICATION";
   readonly hasFile?: boolean;
   readonly fileName?: string;
   readonly fileSize?: number;
   readonly createdAt: string;
 }
 
-function formatFileSize(bytes?: number): string {
-  if (!bytes) return "0 Ko";
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
-}
-
-function formatPostDate(isoString: string): string {
-  try {
-    const date = new Date(isoString);
-    return date.toLocaleDateString("fr-TN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return isoString;
-  }
-}
-
-function postTypeBadge(type: string): { label: string; color: string } {
+function postTypeBadge(type: string, t: Translate): { label: string; color: string } {
   switch (type) {
     case "ANNOUNCEMENT":
       return {
-        label: "Annonce / Convocation",
+        label: t("postTypes.ANNOUNCEMENT_LONG"),
         color: "bg-amber-100 text-amber-900 border-amber-300",
       };
     case "EXAM":
       return {
-        label: "Examen / Évaluation",
+        label: t("postTypes.EXAM_LONG"),
         color: "bg-rose-100 text-rose-900 border-rose-300",
       };
     case "LESSON_NOTE":
       return {
-        label: "Leçon / Cours",
+        label: t("postTypes.LESSON_NOTE"),
         color: "bg-sky-100 text-sky-900 border-sky-300",
       };
     case "EXERCISE":
     default:
       return {
-        label: "Exercice / Travail",
+        label: t("postTypes.EXERCISE"),
         color: "bg-emerald-100 text-emerald-900 border-emerald-300",
       };
   }
@@ -93,6 +75,7 @@ export function TeacherSpace({
   isDirector?: boolean;
   sessionToken?: string;
 }>): ReactNode {
+  const { t, locale } = useI18n();
   const [activeTab, setActiveTab] = useState<"announcements" | "publish">(
     "announcements",
   );
@@ -159,17 +142,17 @@ export function TeacherSpace({
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#a2cfdf] bg-white/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1a6482]">
               <ShieldCheck aria-hidden="true" size={14} />
-              École Primaire Intila9a Foussana
+              {t("common.schoolName")}
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-              Espace Corps Enseignant
+              {t("spaces.teacherFull")}
             </h1>
             <p className="max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-              Accédez aux convocations, réunions pédagogiques et avis de M. Fethi Omri (Directeur), ou publiez vos cours et devoirs avec support PDF.
+              {t("teacher.bannerDescription")}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition ${
                 activeTab === "announcements"
@@ -180,8 +163,8 @@ export function TeacherSpace({
               type="button"
             >
               <Megaphone aria-hidden="true" size={16} />
-              Avis de la Direction
-              <span className="ml-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-black">
+              {t("teacher.announcementsTab")}
+              <span className="ms-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-black">
                 {posts.length}
               </span>
             </button>
@@ -195,7 +178,7 @@ export function TeacherSpace({
               type="button"
             >
               <PlusCircle aria-hidden="true" size={16} />
-              Publier un document
+              {t("teacher.publishTab")}
             </button>
           </div>
         </div>
@@ -213,7 +196,7 @@ export function TeacherSpace({
             onClick={() => setSuccessMessage(null)}
             type="button"
           >
-            Fermer
+            {t("common.close")}
           </button>
         </div>
       ) : null}
@@ -229,10 +212,10 @@ export function TeacherSpace({
               </div>
               <div>
                 <h2 className="text-lg font-bold text-[var(--ink)]">
-                  Convocations, Événements & Réunions
+                  {t("teacher.listTitle")}
                 </h2>
                 <p className="text-xs text-[var(--muted)]">
-                  Communications officielles transmises par la Direction pour l’équipe pédagogique
+                  {t("teacher.listDescription")}
                 </p>
               </div>
             </div>
@@ -248,7 +231,7 @@ export function TeacherSpace({
                 className={isLoading ? "animate-spin text-[var(--brand)]" : ""}
                 size={14}
               />
-              {isLoading ? "Actualisation…" : "Actualiser les avis"}
+              {isLoading ? t("teacher.refreshing") : t("teacher.refresh")}
             </button>
           </div>
 
@@ -257,13 +240,13 @@ export function TeacherSpace({
             <div className="relative sm:col-span-2">
               <Search
                 aria-hidden="true"
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+                className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
                 size={16}
               />
               <input
-                className="w-full rounded-2xl border border-[var(--line)] bg-white py-2.5 pl-10 pr-4 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:outline-none"
+                className="w-full rounded-2xl border border-[var(--line)] bg-white py-2.5 ps-10 pe-4 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--brand)] focus:outline-none"
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher par titre, mot-clé ou ordre du jour…"
+                placeholder={t("teacher.searchPlaceholder")}
                 type="text"
                 value={searchQuery}
               />
@@ -271,15 +254,15 @@ export function TeacherSpace({
 
             <div>
               <select
-                aria-label="Filtrer par type de document"
+                aria-label={t("teacher.filterLabel")}
                 className="w-full rounded-2xl border border-[var(--line)] bg-white py-2.5 px-4 text-sm text-[var(--ink)] focus:border-[var(--brand)] focus:outline-none"
                 onChange={(e) => setFilterType(e.target.value)}
                 value={filterType}
               >
-                <option value="ALL">Tous les types d'avis</option>
-                <option value="ANNOUNCEMENT">Convocations & Annonces</option>
-                <option value="LESSON_NOTE">Notes administratives & Circulaires</option>
-                <option value="EXAM">Calendrier d'examens</option>
+                <option value="ALL">{t("teacher.filterAll")}</option>
+                <option value="ANNOUNCEMENT">{t("teacher.filterAnnouncements")}</option>
+                <option value="LESSON_NOTE">{t("teacher.filterNotes")}</option>
+                <option value="EXAM">{t("teacher.filterExams")}</option>
               </select>
             </div>
           </div>
@@ -291,12 +274,12 @@ export function TeacherSpace({
                 <Calendar aria-hidden="true" size={24} />
               </div>
               <h3 className="mt-4 text-base font-bold text-[var(--ink)]">
-                Aucun avis ou convocation ne correspond à votre filtre
+                {t("teacher.emptyTitle")}
               </h3>
               <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--muted)]">
                 {searchQuery || filterType !== "ALL"
-                  ? "Essayez de modifier ou réinitialiser vos critères de recherche."
-                  : "Dès que M. Fethi Omri (Directeur) planifie une réunion ou diffuse une note pour les enseignants, elle s'affichera directement ici."}
+                  ? t("teacher.emptyFiltered")
+                  : t("teacher.emptyDefault")}
               </p>
               {searchQuery || filterType !== "ALL" ? (
                 <button
@@ -307,14 +290,14 @@ export function TeacherSpace({
                   }}
                   type="button"
                 >
-                  Réinitialiser les filtres
+                  {t("common.resetFilters")}
                 </button>
               ) : null}
             </div>
           ) : (
             <div className="grid gap-5">
               {filteredPosts.map((post) => {
-                const badge = postTypeBadge(post.type);
+                const badge = postTypeBadge(post.type, t);
                 const isDirectorPost =
                   post.authorRole === "DIRECTOR" ||
                   post.authorName.toLowerCase().includes("direct");
@@ -333,20 +316,26 @@ export function TeacherSpace({
                           {badge.label}
                         </span>
 
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#c6dbef] bg-[#eef4fb] px-2.5 py-0.5 text-xs font-bold text-[#1d4c78]">
+                          {post.publicationType === "PDF" && post.hasFile
+                            ? `📄 ${t("publicationMode.pdfBadge")}`
+                            : `📝 ${t("publicationMode.publicationBadge")}`}
+                        </span>
+
                         <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-900">
-                          👨‍🏫 Réservé aux Enseignants
+                          {t("teacher.teachersOnly")}
                         </span>
 
                         {isDirectorPost ? (
                           <span className="inline-flex items-center gap-1 rounded-full border border-[#b2dbea] bg-[#eef8fb] px-2.5 py-0.5 text-xs font-extrabold text-[#115d80]">
                             <ShieldCheck aria-hidden="true" size={13} />
-                            Direction M. Fethi Omri
+                            {t("teacher.directorSignature")}
                           </span>
                         ) : null}
                       </div>
 
                       <span className="text-xs font-medium text-[var(--muted)]">
-                        {formatPostDate(post.createdAt)}
+                        {formatDateTime(post.createdAt, locale)}
                       </span>
                     </div>
 
@@ -359,8 +348,8 @@ export function TeacherSpace({
                       </div>
 
                       <p className="mt-1 text-xs font-semibold text-[#186a8e]">
-                        Catégorie : {post.subject} ·{" "}
-                        {post.grade === 0 ? "Toute l'école" : `${post.grade}e Année`}
+                        {t("common.category")} : {post.subject} ·{" "}
+                        {post.grade === 0 ? t("common.schoolWide") : t("common.gradeShort", { grade: post.grade })}
                       </p>
 
                       <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[#2c4356]">
@@ -380,7 +369,7 @@ export function TeacherSpace({
                               </p>
                               {post.fileSize ? (
                                 <p className="text-[11px] text-[#5b879c]">
-                                  Document officiel PDF ({formatFileSize(post.fileSize)})
+                                  {t("teacher.attachmentOfficial", { size: formatFileSize(post.fileSize, locale) })}
                                 </p>
                               ) : null}
                             </div>
@@ -392,7 +381,7 @@ export function TeacherSpace({
                             href={`/api/v1/posts/${post.id}/file`}
                           >
                             <Download aria-hidden="true" size={14} />
-                            Télécharger la pièce jointe
+                            {t("teacher.downloadAttachment")}
                           </a>
                         </div>
                       ) : null}
@@ -401,7 +390,7 @@ export function TeacherSpace({
                       <div className="mt-5 flex items-center justify-between border-t border-[var(--line)]/50 pt-3 text-xs text-[var(--muted)]">
                         <span className="flex items-center gap-1.5">
                           <UserCheck aria-hidden="true" size={14} className="text-[#146c94]" />
-                          Signé : <strong className="text-[var(--ink)]">{post.authorName}</strong>
+                          {t("common.signedBy")} <strong className="text-[var(--ink)]">{post.authorName}</strong>
                         </span>
                       </div>
                     </div>
@@ -413,19 +402,19 @@ export function TeacherSpace({
         </section>
       ) : null}
 
-      {/* Tab 2: Publier un document / cours */}
+      {/* Tab 2: Publier un document / publication */}
       {activeTab === "publish" ? (
         <section className="space-y-6">
           <div className="rounded-3xl border border-[var(--line)] bg-white p-6 sm:p-8 shadow-[0_8px_25px_rgba(20,108,148,0.06)]">
             <div className="mb-6 border-b border-[var(--line)] pb-5">
               <p className="text-xs font-bold uppercase tracking-wider text-[#146c94]">
-                Espace de publication
+                {t("teacher.publishEyebrow")}
               </p>
               <h2 className="mt-1 text-xl font-extrabold text-[var(--ink)]">
-                Publier pour une classe ou l'équipe pédagogique
+                {t("teacher.publishHeading")}
               </h2>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                Transmettez un cours, devoir, exercice ou une consigne avec pièce jointe PDF.
+                {t("teacher.publishDescription")}
               </p>
             </div>
 
@@ -433,7 +422,7 @@ export function TeacherSpace({
               allowSchoolWide={isDirector}
               defaultAuthorName={currentUserName}
               onPostCreated={() => {
-                setSuccessMessage("Votre publication a été transmise avec succès.");
+                setSuccessMessage(t("teacher.successMessage"));
                 fetchPosts();
                 setActiveTab("announcements");
               }}

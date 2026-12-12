@@ -7,6 +7,7 @@ import {
   listAllDemoPosts,
   listDemoPostsByGrade,
   listTeacherPosts,
+  resolvePublicationType,
 } from "../../src/server/posts/demo-post-store";
 
 describe("demo-post-store", () => {
@@ -140,5 +141,58 @@ describe("demo-post-store", () => {
     deleteDemoPost(teacherMeeting.id, "Réunion reportée");
     const updatedTeacherPosts = listTeacherPosts();
     expect(updatedTeacherPosts.some((p) => p.id === teacherMeeting.id)).toBe(false);
+  });
+});
+
+describe("demo-post-store publication types", () => {
+  it("keeps PDF documents distinct from plain publications in grade feeds", () => {
+    const pdfPost = createDemoPost({
+      authorId: "teacher-9",
+      authorName: "Mme Salma",
+      authorRole: "TEACHER",
+      subject: "Arabe",
+      grade: 5,
+      title: "نص قراءة",
+      description: "اقرأ النص ثم أجب عن الأسئلة.",
+      type: "LESSON_NOTE",
+      audience: "STUDENTS",
+      publicationType: "PDF",
+      file: {
+        id: "file-1",
+        fileName: "texte.pdf",
+        mimeType: "application/pdf",
+        size: 4096,
+        dataBase64: "JVBERi0xLjQK",
+      },
+    });
+
+    const plainPost = createDemoPost({
+      authorId: "teacher-9",
+      authorName: "Mme Salma",
+      authorRole: "TEACHER",
+      subject: "Arabe",
+      grade: 5,
+      title: "منشور مباشر",
+      description: "مراجعة سريعة قبل الامتحان.",
+      type: "ANNOUNCEMENT",
+      audience: "STUDENTS",
+      publicationType: "PUBLICATION",
+    });
+
+    const feed = listDemoPostsByGrade(5, "STUDENTS");
+    const pdf = feed.find((post) => post.id === pdfPost.id);
+    const plain = feed.find((post) => post.id === plainPost.id);
+
+    expect(pdf?.publicationType).toBe("PDF");
+    expect(pdf?.file?.fileName).toBe("texte.pdf");
+    expect(plain?.publicationType).toBe("PUBLICATION");
+    expect(plain?.file).toBeUndefined();
+  });
+
+  it("resolves a missing publication type from the attachment for legacy records", () => {
+    expect(resolvePublicationType(undefined, true)).toBe("PDF");
+    expect(resolvePublicationType(undefined, false)).toBe("PUBLICATION");
+    expect(resolvePublicationType("PDF", false)).toBe("PDF");
+    expect(resolvePublicationType("PUBLICATION", true)).toBe("PUBLICATION");
   });
 });

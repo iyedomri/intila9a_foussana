@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createPostSchema } from "../../src/server/validators/post";
+import { createPostSchema, resolvedPublicationType } from "../../src/server/validators/post";
 
 describe("teacher post validation", () => {
   const validPost = {
@@ -74,5 +74,64 @@ describe("teacher post validation", () => {
     expect(createPostSchema.safeParse({ ...validPost, grade: 7 }).success).toBe(false);
     expect(createPostSchema.safeParse({ ...validPost, authorName: " " }).success).toBe(false);
     expect(createPostSchema.safeParse({ ...validPost, subject: "" }).success).toBe(false);
+  });
+});
+
+describe("publication type selection (PDF document vs plain publication)", () => {
+  const base = {
+    authorName: "Nour Trabelsi",
+    subject: "Mathématiques",
+    grade: 2,
+    type: "EXERCISE",
+    title: "Fractions",
+    description: "Exercices 1 à 5.",
+  };
+
+  const pdfFile = {
+    fileName: "fractions.pdf",
+    mimeType: "application/pdf",
+    size: 2048,
+    dataBase64: "JVBERi0xLjQK",
+  };
+
+  it("accepts a plain publication without any file", () => {
+    const parsed = createPostSchema.safeParse({ ...base, publicationType: "PUBLICATION" });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(resolvedPublicationType(parsed.data)).toBe("PUBLICATION");
+    }
+  });
+
+  it("accepts a PDF document with an attached file", () => {
+    const parsed = createPostSchema.safeParse({
+      ...base,
+      publicationType: "PDF",
+      file: pdfFile,
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(resolvedPublicationType(parsed.data)).toBe("PDF");
+    }
+  });
+
+  it("rejects the PDF mode when no file is attached", () => {
+    const parsed = createPostSchema.safeParse({ ...base, publicationType: "PDF" });
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      const messages = parsed.error.issues.map((issue) => issue.message);
+      expect(messages).toContain("PDF_FILE_REQUIRED");
+    }
+  });
+
+  it("infers the mode from the file for older clients that omit publicationType", () => {
+    const withFile = createPostSchema.safeParse({ ...base, file: pdfFile });
+    const withoutFile = createPostSchema.safeParse(base);
+
+    expect(withFile.success && resolvedPublicationType(withFile.data)).toBe("PDF");
+    expect(withoutFile.success && resolvedPublicationType(withoutFile.data)).toBe("PUBLICATION");
+  });
+
+  it("rejects an unknown publication type", () => {
+    expect(createPostSchema.safeParse({ ...base, publicationType: "VIDEO" }).success).toBe(false);
   });
 });

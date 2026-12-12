@@ -7,6 +7,7 @@ import {
   SESSION_COOKIE_NAME,
 } from "@/server/auth/session-service";
 import { canEditPost, canModerateAllContent } from "@/server/authorization/policy";
+import { resolvePublicationType } from "@/server/posts/demo-post-store";
 import { deletePost, getPostById } from "@/server/posts/post-service";
 import { apiError } from "@/server/security/api-response";
 import { hasValidMutationOrigin } from "@/server/security/csrf";
@@ -38,6 +39,7 @@ export async function GET(
           subject: post.subject,
           grade: post.grade,
           audience: post.audience ?? "ALL",
+          publicationType: resolvePublicationType(post.publicationType, Boolean(post.file)),
           title: post.title,
           description: post.description,
           type: post.type,

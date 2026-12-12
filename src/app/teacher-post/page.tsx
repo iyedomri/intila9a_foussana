@@ -3,14 +3,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import {
   TeacherSpace,
   type SerializedTeacherPost,
 } from "@/features/posts/teacher-space";
+import { createTranslator } from "@/lib/i18n/messages";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { getCurrentSession, getDemoSession } from "@/server/auth/session-service";
 import { canCreatePosts } from "@/server/authorization/policy";
 import { listTeacherAnnouncements } from "@/server/posts/post-service";
+import { resolvePublicationType } from "@/server/posts/demo-post-store";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +39,13 @@ export default async function TeacherPostPage({
     redirect("/teacher-access");
   }
 
+  const locale = await getRequestLocale();
+  const { t } = createTranslator(locale);
+
   const roleTitle =
     session.principal.role === "DIRECTOR"
-      ? "Espace Direction"
-      : "Espace enseignant";
+      ? t("spaces.director")
+      : t("spaces.teacher");
 
   const rawPosts = await listTeacherAnnouncements();
   const initialPosts: readonly SerializedTeacherPost[] = rawPosts.map((post) => ({
@@ -51,6 +58,7 @@ export default async function TeacherPostPage({
     description: post.description,
     type: post.type,
     audience: post.audience,
+    publicationType: resolvePublicationType(post.publicationType, Boolean(post.file)),
     hasFile: Boolean(post.file),
     fileName: post.file?.fileName,
     fileSize: post.file?.size,
@@ -65,16 +73,17 @@ export default async function TeacherPostPage({
             {roleTitle}
           </p>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Connecté en tant que {session.principal.firstName} {session.principal.lastName}
+            {t("teacher.connectedAs")} {session.principal.firstName} {session.principal.lastName}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <LanguageSwitcher />
           {session.principal.role === "DIRECTOR" ? (
             <Link
               className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#c7d3df] bg-white px-4 text-sm font-bold text-[var(--ink)] transition hover:border-[#8ca2b5]"
               href={urlToken ? `/dashboard?auth=${encodeURIComponent(urlToken)}` : "/dashboard"}
             >
-              Tableau de bord
+              {t("teacher.dashboard")}
             </Link>
           ) : null}
           <Link
@@ -82,7 +91,7 @@ export default async function TeacherPostPage({
             href="/"
           >
             <LogOut aria-hidden="true" size={17} />
-            Changer d’espace
+            {t("logout.switchSpace")}
           </Link>
           <LogoutButton />
         </div>
@@ -96,7 +105,7 @@ export default async function TeacherPostPage({
       />
 
       <p className="mt-8 text-center text-xs leading-5 text-[var(--muted)]">
-        Portail de communication interne et pédagogique — École Primaire Intila9a Foussana
+        {t("common.portalTagline")} — {t("common.schoolName")}
       </p>
     </main>
   );

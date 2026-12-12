@@ -6,6 +6,6 @@ export const metadata = {
   title: "Espace Parent",
 };
 
-export default function ParentSpacePage(): ReactNode {
+export default async function ParentSpacePage(): Promise<ReactNode> {
   return <ReadOnlyGradePicker audience="Parent" />;
 }

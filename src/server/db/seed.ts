@@ -93,10 +93,10 @@ export async function seedDatabase(poolInstance?: Pool): Promise<void> {
       await pool.query(
         `
         INSERT INTO posts (
-          author_id, author_name, author_role, type, audience,
+          author_id, author_name, author_role, type, audience, publication_type,
           title, description, subject, grade, status
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
+        VALUES ($1, $2, $3, $4, $5, 'PUBLICATION', $6, $7, $8, $9, $10);
         `,
         [
           directorId,

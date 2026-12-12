@@ -69,6 +69,29 @@ an additional safety net, not an authorization substitute.
 - File objects are never public; only authorized, scanned files can receive a
   short-lived download URL.
 
+## Publication modes and languages
+
+The publisher used by **both the Direction and the Teachers** offers an explicit
+choice between two publication modes:
+
+- **Document PDF** — attach a lesson, exercise or exam PDF (max 15 MB). The feed
+  shows the file badge and a download button.
+- **Publication** — text only. The content is rendered directly in the class
+  feed, the teacher space and the moderation list; no file is stored.
+
+The choice is validated on the server (`publicationType` in the post schema is
+`PDF | PUBLICATION`), persisted (`posts.publication_type`), returned by the
+API, and inferred for older clients that only send a file.
+
+The interface is available in **French (default)** and **Arabic**, selectable
+from the language switch shown on the first screen, the access screens and each
+role space. Arabic renders the whole document right-to-left
+(`<html dir="rtl" lang="ar-TN">`). Messages live in
+[`src/messages/fr.ts`](src/messages/fr.ts) and
+[`src/messages/ar.ts`](src/messages/ar.ts); TypeScript guarantees key parity
+between the two catalogs. The choice is stored in the `intila9a_locale` cookie
+(one year) through `POST /api/v1/locale`.
+
 ## Local visual preview
 
 A working local preview is available now. It is deliberately **not a production
@@ -116,6 +139,10 @@ npm run test:e2e
 npm run build
 npm audit --audit-level=high
 ```
+
+`npm test` currently covers 41 unit tests, including locale resolution, message
+catalog parity, mode-aware post validation and the PostgreSQL persistence of
+both publication modes.
 
 `npm run prisma:validate` is also provided. In the Arena sandbox it cannot finish
 because Prisma fetches a schema-engine binary from `binaries.prisma.sh`, a host

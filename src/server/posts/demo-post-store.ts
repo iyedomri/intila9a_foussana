@@ -20,6 +20,26 @@ export const DEMO_AUDIENCES = ["ALL", "STUDENTS", "PARENTS", "TEACHERS"] as cons
 
 export type DemoPostAudience = (typeof DEMO_AUDIENCES)[number];
 
+/**
+ * A post is either a PDF document (a downloadable lesson/exam file) or a plain
+ * publication (text only, rendered directly in the feeds). It replaces the
+ * `hasFile` boolean as the explicit author choice.
+ */
+export const DEMO_PUBLICATION_TYPES = ["PDF", "PUBLICATION"] as const;
+
+export type DemoPublicationType = (typeof DEMO_PUBLICATION_TYPES)[number];
+
+export function resolvePublicationType(
+  publicationType: DemoPublicationType | undefined,
+  hasFile: boolean,
+): DemoPublicationType {
+  if (publicationType === "PDF" || publicationType === "PUBLICATION") {
+    return publicationType;
+  }
+
+  return hasFile ? "PDF" : "PUBLICATION";
+}
+
 export interface DemoPostFile {
   readonly id: string;
   readonly fileName: string;
@@ -39,6 +59,8 @@ export interface DemoPost {
   readonly description: string;
   readonly type: DemoPostType;
   readonly audience?: DemoPostAudience;
+  /** Distinguishes a downloadable PDF document from a plain text publication. */
+  readonly publicationType?: DemoPublicationType;
   readonly file?: DemoPostFile;
   deletedAt?: Date | null;
   deletedReason?: string | null;

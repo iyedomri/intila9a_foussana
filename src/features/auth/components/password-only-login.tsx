@@ -1,30 +1,16 @@
 "use client";
 
 import { ArrowRight, Eye, EyeOff, KeyRound, LoaderCircle, ShieldCheck } from "lucide-react";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { type FormEvent, type ReactNode, useState } from "react";
+
+import { useI18n } from "@/lib/i18n/client";
 
 export type PrivilegedAccessRole = "TEACHER" | "DIRECTOR";
 
-interface AccessProfile {
-  readonly title: string;
-  readonly description: string;
-  readonly identifier: string;
-  readonly icon: ReactNode;
-}
-
-const accessProfiles: Record<PrivilegedAccessRole, AccessProfile> = {
-  TEACHER: {
-    title: "Espace Enseignant",
-    description: "Entrez le mot de passe de votre accès enseignant pour gérer et publier vos contenus de classe.",
-    identifier: "teacher@demo.intila9a.local",
-    icon: <KeyRound aria-hidden="true" size={24} strokeWidth={2.2} />,
-  },
-  DIRECTOR: {
-    title: "Espace Direction",
-    description: "Entrez le mot de passe d’administration de la Direction pour superviser l’établissement.",
-    identifier: "director@demo.intila9a.local",
-    icon: <ShieldCheck aria-hidden="true" size={24} strokeWidth={2.2} />,
-  },
+const DEMO_IDENTIFIERS: Record<PrivilegedAccessRole, string> = {
+  TEACHER: "teacher@demo.intila9a.local",
+  DIRECTOR: "director@demo.intila9a.local",
 };
 
 interface CsrfResponse {
@@ -55,11 +41,15 @@ async function requestCsrfToken(): Promise<string> {
 }
 
 export function PasswordOnlyLogin({ role }: Readonly<{ role: PrivilegedAccessRole }>): ReactNode {
-  const profile = accessProfiles[role];
+  const { t } = useI18n();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const title = role === "TEACHER" ? t("access.teacherTitle") : t("access.directorTitle");
+  const description =
+    role === "TEACHER" ? t("access.teacherDescription") : t("access.directorDescription");
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -81,12 +71,12 @@ export function PasswordOnlyLogin({ role }: Readonly<{ role: PrivilegedAccessRol
           "Content-Type": "application/json",
           ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
         },
-        body: JSON.stringify({ email: profile.identifier, password }),
+        body: JSON.stringify({ email: DEMO_IDENTIFIERS[role], password }),
       });
       const body = (await response.json()) as LoginResponse;
 
       if (!response.ok) {
-        setError(body.error?.message ?? "Mot de passe incorrect. Réessayez.");
+        setError(body.error?.message ?? t("access.errorInvalid"));
         return;
       }
 
@@ -105,7 +95,7 @@ export function PasswordOnlyLogin({ role }: Readonly<{ role: PrivilegedAccessRol
         : targetBase;
       window.location.assign(targetPath);
     } catch {
-      setError("La connexion sécurisée est indisponible. Réessayez.");
+      setError(t("access.errorGeneric"));
     } finally {
       setIsSubmitting(false);
     }
@@ -113,20 +103,25 @@ export function PasswordOnlyLogin({ role }: Readonly<{ role: PrivilegedAccessRol
 
   return (
     <form className="rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_20px_60px_rgba(31,68,100,0.12)] sm:p-8" onSubmit={submit}>
-      <div className="flex items-start gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e3f3f7] text-[var(--brand)]">{profile.icon}</div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">{profile.title}</h1>
-          <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{profile.description}</p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e3f3f7] text-[var(--brand)]">
+            {role === "TEACHER" ? <KeyRound aria-hidden="true" size={24} strokeWidth={2.2} /> : <ShieldCheck aria-hidden="true" size={24} strokeWidth={2.2} />}
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">{title}</h1>
+            <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{description}</p>
+          </div>
         </div>
+        <LanguageSwitcher />
       </div>
 
       <label className="mt-7 grid gap-2 text-sm font-semibold text-[var(--ink)]" htmlFor="access-password">
-        Mot de passe
+        {t("access.password")}
         <span className="relative">
           <input
             autoComplete="current-password"
-            className="min-h-12 w-full rounded-xl border border-[#bdcad8] bg-white px-4 pr-12 text-base font-normal outline-none transition focus:border-[var(--brand)] focus:ring-4 focus:ring-[#bde5ef]"
+            className="min-h-12 w-full rounded-xl border border-[#bdcad8] bg-white px-4 pe-12 text-base font-normal outline-none transition focus:border-[var(--brand)] focus:ring-4 focus:ring-[#bde5ef]"
             id="access-password"
             onChange={(event) => setPassword(event.target.value)}
             required
@@ -134,8 +129,8 @@ export function PasswordOnlyLogin({ role }: Readonly<{ role: PrivilegedAccessRol
             value={password}
           />
           <button
-            aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-            className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-[var(--muted)] hover:text-[var(--brand)]"
+            aria-label={showPassword ? t("access.hidePassword") : t("access.showPassword")}
+            className="absolute inset-y-0 end-0 grid w-12 place-items-center rounded-e-xl text-[var(--muted)] hover:text-[var(--brand)]"
             onClick={() => setShowPassword((current) => !current)}
             type="button"
           >
@@ -146,10 +141,15 @@ export function PasswordOnlyLogin({ role }: Readonly<{ role: PrivilegedAccessRol
 
       {error ? <p aria-live="polite" className="mt-5 rounded-xl bg-[#fff0ee] px-4 py-3 text-sm font-medium text-[var(--danger)]" role="alert">{error}</p> : null}
 
+      <p className="mt-4 rounded-xl border border-dashed border-[#c7d3df] bg-[#f8fbfd] px-4 py-3 text-xs font-semibold text-[#47758b]">
+        <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6c8aa0]">{t("access.demoHint")}</span>
+        <span className="mt-1 block" dir="ltr">{role === "TEACHER" ? t("demoAccess.teacherCode") : t("demoAccess.directorCode")}</span>
+      </p>
+
       <button className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-strong)] disabled:cursor-not-allowed disabled:opacity-60" disabled={isSubmitting} type="submit">
         {isSubmitting ? <LoaderCircle aria-hidden="true" className="animate-spin" size={18} /> : null}
-        {isSubmitting ? "Connexion sécurisée…" : "Entrer dans mon espace"}
-        {!isSubmitting ? <ArrowRight aria-hidden="true" size={18} /> : null}
+        {isSubmitting ? t("access.submitting") : t("access.submit")}
+        {!isSubmitting ? <ArrowRight aria-hidden="true" className="rtl:rotate-180" size={18} /> : null}
       </button>
     </form>
   );

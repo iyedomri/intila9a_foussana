@@ -1,11 +1,13 @@
 import "server-only";
 
 import type { UserRole } from "@/server/auth/types";
-import type {
-  DemoPost,
-  DemoPostAudience,
-  DemoPostFile,
-  DemoPostType,
+import {
+  resolvePublicationType,
+  type DemoPost,
+  type DemoPostAudience,
+  type DemoPostFile,
+  type DemoPostType,
+  type DemoPublicationType,
 } from "@/server/posts/demo-post-store";
 
 import { query, withTransaction } from "./pool";
@@ -17,6 +19,7 @@ interface DbPostRow {
   author_role: string;
   type: string;
   audience: string;
+  publication_type: string | null;
   title: string;
   description: string;
   subject: string;
@@ -55,6 +58,10 @@ function mapRowToPost(row: DbPostRow): DemoPost {
     description: row.description,
     type: row.type as DemoPostType,
     audience: row.audience as DemoPostAudience,
+    publicationType: resolvePublicationType(
+      (row.publication_type as DemoPublicationType | null) ?? undefined,
+      Boolean(row.file_id),
+    ),
     file,
     deletedAt: row.deleted_at,
     deletedReason: row.delete_reason,
@@ -65,6 +72,7 @@ function mapRowToPost(row: DbPostRow): DemoPost {
 const SELECT_POSTS_SQL = `
   SELECT 
     p.id, p.author_id, p.author_name, p.author_role, p.type, p.audience,
+    p.publication_type,
     p.title, p.description, p.subject, p.grade, p.status,
     p.deleted_at, p.delete_reason, p.created_at,
     f.id as file_id, f.file_name, f.mime_type, f.size as file_size, f.data_base64
@@ -79,10 +87,10 @@ export async function dbCreatePost(
     const postResult = await client.query<{ id: string; created_at: Date }>(
       `
       INSERT INTO posts (
-        author_id, author_name, author_role, type, audience,
+        author_id, author_name, author_role, type, audience, publication_type,
         title, description, subject, grade, status
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'PUBLISHED')
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'PUBLISHED')
       RETURNING id, created_at;
       `,
       [
@@ -91,6 +99,7 @@ export async function dbCreatePost(
         post.authorRole,
         post.type,
         post.audience ?? "ALL",
+        resolvePublicationType(post.publicationType, Boolean(post.file)),
         post.title,
         post.description,
         post.subject,
@@ -135,6 +144,10 @@ export async function dbCreatePost(
     return {
       ...post,
       id: inserted.id,
+      publicationType: resolvePublicationType(
+        post.publicationType,
+        Boolean(createdFile),
+      ),
       file: createdFile,
       createdAt: new Date(inserted.created_at),
     };

@@ -7,10 +7,11 @@ import {
   SESSION_COOKIE_NAME,
 } from "@/server/auth/session-service";
 import { canCreatePosts } from "@/server/authorization/policy";
+import { resolvePublicationType } from "@/server/posts/demo-post-store";
 import { createPost, listAllPosts } from "@/server/posts/post-service";
 import { apiError } from "@/server/security/api-response";
 import { hasValidMutationOrigin } from "@/server/security/csrf";
-import { createPostSchema } from "@/server/validators/post";
+import { createPostSchema, resolvedPublicationType } from "@/server/validators/post";
 
 export async function GET(): Promise<NextResponse> {
   const posts = (await listAllPosts(false)).map((post) => ({
@@ -23,6 +24,7 @@ export async function GET(): Promise<NextResponse> {
     description: post.description,
     type: post.type,
     audience: post.audience ?? "ALL",
+    publicationType: resolvePublicationType(post.publicationType, Boolean(post.file)),
     hasFile: Boolean(post.file),
     fileName: post.file?.fileName,
     fileSize: post.file?.size,
@@ -66,6 +68,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return apiError("INVALID_INPUT", "Please check the publication fields.", 400);
   }
 
+  const publicationType = resolvedPublicationType(parsed.data);
   const post = await createPost({
     authorId: session.principal.id,
     authorName: parsed.data.authorName,
@@ -76,7 +79,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     description: parsed.data.description,
     type: parsed.data.type,
     audience: parsed.data.audience,
-    file: parsed.data.file
+    publicationType,
+    // A plain publication never stores a file even if one slipped through.
+    file: publicationType === "PDF" && parsed.data.file
       ? {
           id: crypto.randomUUID(),
           fileName: parsed.data.file.fileName,
@@ -94,6 +99,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           id: post.id,
           grade: post.grade,
           audience: post.audience,
+          publicationType: resolvePublicationType(post.publicationType, Boolean(post.file)),
           hasFile: Boolean(post.file),
           fileName: post.file?.fileName,
           createdAt: post.createdAt.toISOString(),

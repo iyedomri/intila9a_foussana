@@ -39,6 +39,44 @@ textarea {
   font: inherit;
 }
 
+/*
+ * RTL support for the Arabic interface. A few directional framework utilities
+ * are defined as native CSS so both text directions work even if a utility
+ * layer would only emit one side.
+ */
+:root {
+  --directional-from: left;
+  --directional-to: right;
+}
+
+[dir="rtl"] {
+  --directional-from: right;
+  --directional-to: left;
+}
+
+.rtl\:rotate-180:where([dir="rtl"], [dir="rtl"] *) {
+  transform: rotate(180deg);
+}
+
+html[dir="rtl"] body {
+  font-family: "Segoe UI", "Noto Naskh Arabic", "Arabic Typesetting", Tahoma, Arial, sans-serif;
+}
+
+/* Keep form controls aligned to the reading direction in Arabic. */
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] select {
+  text-align: start;
+}
+
+/* Latin text embedded in Arabic UI (e-mails, file names) stays left-to-right. */
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[autocomplete="email"],
+html[dir="rtl"] input[type="file"] {
+  direction: ltr;
+  text-align: start;
+}
+
 .field {
   width: 100%;
   min-height: 3rem;
